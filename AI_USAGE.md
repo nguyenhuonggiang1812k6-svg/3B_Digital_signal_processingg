@@ -4,7 +4,7 @@ Teams may use AI during development, but they must verify the results and take r
 
 | Date | Tool/model | Purpose | Affected part | How the team verified it |
 |---|---|---|---|---|
-|  |  |  |  |  |
+| 2026-12-07 | Claude (Anthropic) | Draft interface specification and project config with marked assumptions | docs/interface.md, configs/project.yaml, GROUP_INFO.md | TODO: team to review every [ASSUMPTION] against the Phase 1 common model |
 
 ## Team declaration
 

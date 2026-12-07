@@ -1,23 +1,30 @@
+# Values marked ASSUMPTION are drafts pending the Phase 1 common model.
 project:
   name: "DSP Challenge"
-  group_id: "TODO"
-  topic: "TODO"
+  group_id: "3B"
+  topic: "C-UAS"
   interface_version: "0.1.0"
 
 runtime:
-  language: "TODO"
-  entrypoint: "TODO"
-  command: "TODO"
-  max_runtime_seconds: null
+  language: "Python >= 3.10"                    # ASSUMPTION
+  entrypoint: "src/algorithm/run.py"
+  command: "python -m src.algorithm.run --input <scenario.npz> --output <detections.csv>"
+  max_runtime_seconds: null                     # TODO: agree with instructor
 
 data:
-  sampling_rate_hz: null
-  units: "TODO"
-  baseline_generator_command: "TODO"
-  advanced_generator_command: "TODO"
+  sampling_rate_hz: 2560000                     # fast-time complex ADC rate, ASSUMPTION
+  units: "measured: dimensionless ADC I/Q; range: m; velocity: m/s (positive = away)"
+  radar:                                        # ASSUMPTION, FMCW X-band
+    fc_hz: 9.5e9
+    bandwidth_hz: 1.5e8
+    chirp_duration_s: 1.0e-4
+    n_samples: 256
+    n_chirps: 128
+    frame_period_s: 0.05
+  baseline_generator_command: "python -m src.data_generator.baseline --config configs/baseline.yaml --out data/baseline/"
+  advanced_generator_command: "python -m src.data_generator.advanced --config configs/advanced.yaml --out data/advanced/"
 
 evaluation:
-  command: "TODO"
-  primary_metric: "TODO"
-  higher_is_better: null
-
+  command: "python -m src.evaluator.evaluate --truth <scenario.npz> --detections <detections.csv>"
+  primary_metric: "F1 (gates: 2 m range, 2 m/s velocity)"
+  higher_is_better: true
