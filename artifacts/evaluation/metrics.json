@@ -1,0 +1,53 @@
+{
+  "n_valid": 20,
+  "n_rejected": 0,
+  "accuracy_pct": 90.0,
+  "per_class": {
+    "uav": {
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.888888888888889,
+      "support": 10
+    },
+    "bird": {
+      "precision": 0.8333333333333334,
+      "recall": 1.0,
+      "f1": 0.9090909090909091,
+      "support": 10
+    },
+    "clutter": {
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "support": 0
+    }
+  },
+  "confusion_matrix": {
+    "labels": [
+      "uav",
+      "bird",
+      "clutter"
+    ],
+    "rows_true_cols_pred": [
+      [
+        8,
+        2,
+        0
+      ],
+      [
+        0,
+        10,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "rotor_freq_MAE_hz": 0.010971600991942054,
+  "rotor_freq_RMSE_hz": 0.015209332496284787,
+  "rotor_freq_n": 8,
+  "time_avg_ms": 48.3665
+}

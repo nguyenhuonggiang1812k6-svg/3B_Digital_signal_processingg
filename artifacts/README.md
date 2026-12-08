@@ -1,5 +1,11 @@
 # Artifacts
 
-Place run results, plots, demo images, experiment logs, and other evidence here.
+| Đường dẫn | Sinh bởi |
+|---|---|
+| `predictions/<sample_id>.json` | `src/algorithm/run_batch.py` |
+| `evaluation/results.csv` | `src/evaluator/evaluate.py` — 3 cột filename, label_goc, label_du_doan |
+| `evaluation/metrics.json`, `confusion_matrix.png`, `accuracy_vs_snr.png` | `src/evaluator/evaluate.py` |
+| `figures/fig_T0_calibration.png` | `src/algorithm/calibrate_threshold.py` |
+| `figures/fig_pipeline_examples.png` | `src/algorithm/plot_examples.py` |
 
-Do not use this folder as a replacement for source code or work logs. Each artifact should include a short description of how it was generated. ok
+Tất cả tạo lại bằng `./run_all.sh` (seed cố định).

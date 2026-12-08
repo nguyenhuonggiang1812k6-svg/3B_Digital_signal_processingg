@@ -1,17 +1,91 @@
-# Data model
+# Data model — Baseline v1.0 (nhóm 3B)
 
-## Baseline
+Nguồn duy nhất: **Baseline.xlsx v1.0** (3 nhóm thống nhất, cập nhật 2026-11-25).
+Mọi giá trị không có trong Baseline được đánh dấu **THIẾU** và nằm trong khối
+`missing_in_baseline` của [`configs/baseline_generator.json`](../configs/baseline_generator.json):
+đó là giả định tạm để code chạy được, **cần 3 nhóm chốt lại**.
 
-Describe the signal components, parameters, assumptions, and baseline data-generation procedure.
+## 1. Mô hình tín hiệu baseline
 
-## Advanced model
+```
+        radar CW, fc = 5.8 GHz (λ = 5.17 cm), fs = 100 kHz, I/Q phức
+        ┌──────────────┐
+  Tx ──►│  mục tiêu    │── echo ──► s(t) = Σ_k a_k·exp(-j4π R_k(t)/λ) + w(t)
+        │  K điểm      │                         w ~ CN(0,σ²)  (Gauss)
+        └──────────────┘            clutter = 0  → không có thành phần tĩnh
+```
 
-Describe the realistic phenomena added, the justification for adding them, and the parameter range.
+| Mục tiêu | Điểm tán xạ | Chuyển động |
+|---|---|---|
+| UAV 4 cánh | 1 thân (a=1) + 4 rotor × N_b cánh × M điểm/cánh | thân bay thẳng đều; rotor quay f_rot, rotor chéo ngược chiều |
+| Chim | 1 thân (a=1) + 2 cánh × K điểm (tổng 5/7/9 điểm) | thân bay thẳng đều; cánh vỗ θ(t)=A·sin(2π·5t+φ0), A∈[15°,45°] |
 
-## Real-world justification
+Doppler tức thời của điểm k: `f_k(t) = -(2/λ)·dR_k/dt` (tiến lại → f > 0).
+SNR định nghĩa trên toàn băng fs: `SNR = mean|s|² / σ²`.
 
-List the references, measurements, physical/technical knowledge, or reasoning used to justify the simulated data.
+## 2. Bảng tham số
 
-## Model limitations
+### 2a. Lấy trực tiếp từ Baseline
 
-State clearly what the model does not simulate.
+| Biến (code) | Ý nghĩa | Đơn vị | Giá trị | Vị trí trong code |
+|---|---|---|---|---|
+| `radar_type` | loại radar | – | CW | `configs/baseline_generator.json › from_baseline` |
+| `fc_hz` | tần số sóng mang | Hz | 5.8e9 (Baseline có cả 13 GHz; Kyrie chọn 5.8) | như trên; dùng ở `generate()` → `lam = C0/fc` |
+| `fs_hz` | tần số lấy mẫu | Hz | 100 000 | như trên; `t = arange(N)/fs` |
+| `window` | cửa sổ STFT | – | Hanning | `configs/stft_hanning_128.json`, `baseline_stft()` |
+| `nperseg` | độ dài cửa sổ | mẫu | 128 (1.28 ms) | như trên |
+| `noverlap` / `overlap_pct` | chồng lấp | mẫu / % | 96 / 75 % | như trên |
+| `hop_size` | bước dịch khung | mẫu | 32 (0.32 ms) | như trên |
+| `nfft` | số điểm FFT | mẫu | 256 (bin 390.6 Hz) | như trên |
+| `num_rotors` | số rotor UAV | – | 4 | `simulate_uav()` |
+| `motion_state` | trạng thái bay | – | forward_flight (bay thẳng đều) | `draw_geometry()` |
+| `num_wings` | số cánh chim | – | 2 | `simulate_bird()` |
+| `flapping_freq_hz` | tần số vỗ cánh | Hz | 5 | `simulate_bird()` |
+| `flap_amplitude_deg_range` | biên độ vỗ | độ | 15–45 | `simulate_bird()` |
+| `num_scatter_points_range` | số điểm phản xạ chim | điểm | 5–9 (dùng 5/7/9 để đối xứng 2 cánh) | `simulate_bird()` |
+| `noise` | nhiễu | – | Gauss phức | `add_awgn()` |
+| `clutter_level` | clutter | – | 0 (không có) | – |
+| `snr_db_range` | SNR | dB | U[-5, 20] (Baseline: mỗi nhóm tự chọn trong khoảng này) | `generate()` |
+| Quy tắc phân loại | B > T0 → uav, ngược lại bird | Hz | T0 dò trên tập train | `cuas_detector.detect()` |
+
+### 2b. **THIẾU** trong Baseline — giá trị tạm (cần chốt)
+
+| Biến | Ý nghĩa | Đơn vị | Giá trị tạm | Ảnh hưởng |
+|---|---|---|---|---|
+| `duration_s` | độ dài 1 mẫu | s | 1.0 (100 000 mẫu, 3 121 khung STFT) | chim 5 Hz cần ≥ 0.2 s/chu kỳ |
+| `n_samples_per_class_*` | số mẫu/lớp | mẫu | 10 eval (20 mẫu, Kyrie yêu cầu) + 50 train | độ tin cậy metrics |
+| `seed_eval`, `seed_train` | seed | – | 2026, 1125 | tái lập |
+| `range_m` | khoảng cách | m | U[100, 400] | chỉ hình học (CW không đo cự ly) |
+| `azimuth_deg` / `elevation_deg` | góc | độ | U[-60,60] / U[5,30] | hình chiếu chuyển động lên LOS |
+| `speed_mps`, `aspect_angle_deg` | tốc độ bay, góc hướng bay so với LOS | m/s, độ | U[5,15], U[0,60] | Doppler thân |
+| `rotor_freq_hz` | tốc độ quay rotor | vòng/s | U[80, 130] | Doppler mũi cánh, tốc độ chớp |
+| `n_blades_per_rotor` | số lá/rotor | lá | 2 | tốc độ chớp = 2·f_rot |
+| `blade_length_m` | chiều dài lá | m | 0.12 | f_tip = 2·2πf_rot·L/λ ≈ 2.3–3.8 kHz |
+| `arm_length_m` | cánh tay đòn rotor | m | 0.16 | – |
+| `points_per_blade` | số điểm rời rạc 1 lá | điểm | 12 | mô phỏng rod |
+| `blade_amp_rel_body` | biên độ 1 lá / thân | – | 0.25 | **quyết định SNR của micro-Doppler UAV** |
+| `wing_length_m` | sải 1 cánh chim | m | U[0.25, 0.40] | v_tip ≤ A·2πf·L ≈ 10 m/s → ≤ 380 Hz |
+| `wing_point_amp_rel_body` | biên độ điểm cánh / thân | – | 0.3 | – |
+| `T0` | ngưỡng bandwidth | Hz | không có giá trị → dò bằng `calibrate_threshold.py` | |
+| advanced data | mô hình nâng cao | – | Baseline không định nghĩa | `src/data_generator/advanced/` để trống |
+
+## 3. Nhận xét vật lý cần 3 nhóm lưu ý
+
+1. **fc mâu thuẫn**: dòng 21 ghi 5.8 GHz, dòng 25 ghi 13 GHz. Code dùng 5.8 GHz theo lựa chọn của Kyrie.
+2. **STFT không phân giải được micro-Doppler chim.** Với fs = 100 kHz, nperseg = 128:
+   độ rộng bin = fs/nfft = 390.6 Hz, độ phân giải thực (mainlobe Hann) ≈ 2·fs/nperseg ≈ 1.56 kHz.
+   Micro-Doppler cánh chim ở 5.8 GHz chỉ ≤ ~380 Hz, tức nằm gọn trong mainlobe. Bandwidth đo được
+   của chim (≈ 0–2.3 kHz) chủ yếu là **độ rộng cửa sổ + rò phổ**, không phải chuyển động cánh.
+   Phân loại vẫn chạy vì micro-Doppler UAV rộng hơn nhiều (± 2–4 kHz).
+3. **`tensor_shape` mẫu [128, 256]** tương ứng 128 khung × hop 32 ≈ 42 ms dữ liệu, ngắn hơn
+   1 chu kỳ vỗ cánh (200 ms). Repo này lưu I/Q thô `[1, 100000]` (Baseline cho phép "I/Q hoặc
+   Spectrogram"), spectrogram `[256 bin × 3121 khung]` tính trong thuật toán.
+4. **Ước lượng f_rot**: 4 rotor cùng tốc độ nhưng lệch pha ngẫu nhiên → chuỗi chớp có thể đan xen,
+   triệt tiêu hài 2·f_rot, ước lượng nhảy lên 2× (thấy ở ~3/36 mẫu UAV khi thử 100 mẫu).
+
+## 4. Giới hạn mô hình
+
+- Không có clutter, multipath, suy hao theo cự ly, RCS phụ thuộc góc (amplitude hằng).
+- Lá cánh quạt là chuỗi điểm (rod rời rạc), không có độ xoắn (pitch).
+- Rotor cùng tốc độ, không có điều khiển (thực tế 4 rotor lệch nhau vài %).
+- Chim chỉ có vỗ cánh dihedral đối xứng, không có xoắn cánh/nhún thân.

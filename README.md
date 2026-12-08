@@ -73,14 +73,32 @@ The repository should contain the generator and documentation for the challenge 
 
 Fill in the team’s actual commands here:
 
-```text
+```bash
 # Install the environment
+python -m pip install -r requirements.txt
 
-# Generate baseline data
+# Generate baseline data (eval: data/baseline + data/tests, train: data/train)
+python src/data_generator/baseline/generate_baseline.py --split eval
+python src/data_generator/baseline/generate_baseline.py --split train
 
 # Generate advanced data
+# (chưa có — Baseline v1.0 không định nghĩa dữ liệu advanced)
 
 # Run the algorithm
+python src/algorithm/calibrate_threshold.py          # tìm ngưỡng T0
+python src/algorithm/run_detection.py --input data/baseline/STR_20261208_001.json \
+       --config configs/stft_hanning_128.json --output artifacts/predictions/STR_20261208_001.json
+python src/algorithm/run_batch.py                    # cả thư mục
 
 # Run the evaluator
+python src/evaluator/evaluate.py                     # → artifacts/evaluation/results.csv, metrics.json
 ```
+
+Hoặc chạy tất cả: `./run_all.sh` (≈ 2 phút).
+
+## Baseline v1.0 (3 nhóm thống nhất)
+
+Radar CW, fc = 5.8 GHz, fs = 100 kHz, UAV 4 cánh bay thẳng đều, chim 2 cánh vỗ 5 Hz (15–45°, 5–9 điểm),
+nhiễu Gauss, clutter 0, STFT Hann / nperseg 128 / noverlap 96 / hop 32 / nfft 256.
+Quy trình: STFT → micro-Doppler → bandwidth B → B > T0 ? drone : chim.
+Chi tiết và danh sách tham số còn **thiếu**: [docs/data-model.md](docs/data-model.md).
