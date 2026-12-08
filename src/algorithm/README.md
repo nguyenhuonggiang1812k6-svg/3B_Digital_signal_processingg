@@ -25,4 +25,4 @@ Tham số thuật toán (khối `detector`, do nhóm 3B tự chọn, Baseline kh
 | `T0_hz` | ngưỡng bandwidth | Hz | 2539.1 (dò trên train) |
 | `rotor_band_guard_hz` | chỉ lấy năng lượng |f|>guard để đo chớp | Hz | 1000 |
 | `rotor_search_hz` | dải tìm tốc độ chớp | Hz | 20–600 |
-| `n_blades_per_rotor` | số lá giả định để đổi tốc độ chớp → f_rot | lá | 2 (**THIẾU trong Baseline**) |
+| `n_blades_per_rotor` | số lá/rotor để đổi tốc độ chớp → f_rot | lá | 2 (bổ sung đã chốt, khớp generator) |

@@ -1,9 +1,10 @@
 # Data model — Baseline v1.0 (nhóm 3B)
 
-Nguồn duy nhất: **Baseline.xlsx v1.0** (3 nhóm thống nhất, cập nhật 2026-11-25).
-Mọi giá trị không có trong Baseline được đánh dấu **THIẾU** và nằm trong khối
-`missing_in_baseline` của [`configs/baseline_generator.json`](../configs/baseline_generator.json):
-đó là giả định tạm để code chạy được, **cần 3 nhóm chốt lại**.
+Nguồn tham số:
+
+1. **Baseline.xlsx v1.0** (3 nhóm thống nhất, cập nhật 2026-11-25) → bảng 2a, khối `from_baseline`.
+2. **Phần bổ sung 3 nhóm chốt ngày 2026-12-08** cho các tham số Baseline.xlsx chưa ghi → bảng 2b,
+   khối `agreed_supplement` của [`configs/baseline_generator.json`](../configs/baseline_generator.json).
 
 ## 1. Mô hình tín hiệu baseline
 
@@ -46,11 +47,14 @@ SNR định nghĩa trên toàn băng fs: `SNR = mean|s|² / σ²`.
 | `noise` | nhiễu | – | Gauss phức | `add_awgn()` |
 | `clutter_level` | clutter | – | 0 (không có) | – |
 | `snr_db_range` | SNR | dB | U[-5, 20] (Baseline: mỗi nhóm tự chọn trong khoảng này) | `generate()` |
-| Quy tắc phân loại | B > T0 → uav, ngược lại bird | Hz | T0 dò trên tập train | `cuas_detector.detect()` |
+| Quy tắc phân loại | B > T0 → uav, ngược lại bird | Hz | T0 dò trên tập train (hiện 2539.1 Hz) | `calibrate_threshold.py` → `configs/stft_hanning_128.json`, dùng ở `cuas_detector.detect()` |
 
-### 2b. **THIẾU** trong Baseline — giá trị tạm (cần chốt)
+### 2b. Bổ sung đã chốt (3 nhóm, 2026-12-08) — tham số Baseline.xlsx v1.0 chưa ghi
 
-| Biến | Ý nghĩa | Đơn vị | Giá trị tạm | Ảnh hưởng |
+Tất cả nằm trong `configs/baseline_generator.json › agreed_supplement`; hình học dùng ở `draw_geometry()`,
+drone ở `simulate_uav()`, chim ở `simulate_bird()`, số mẫu/seed/thời lượng ở `generate()`.
+
+| Biến | Ý nghĩa | Đơn vị | Giá trị chốt | Ảnh hưởng |
 |---|---|---|---|---|
 | `duration_s` | độ dài 1 mẫu | s | 1.0 (100 000 mẫu, 3 121 khung STFT) | chim 5 Hz cần ≥ 0.2 s/chu kỳ |
 | `n_samples_per_class_*` | số mẫu/lớp | mẫu | 50 eval (100 mẫu) + 50 train (100 mẫu, seed khác) | độ tin cậy metrics |
@@ -66,8 +70,8 @@ SNR định nghĩa trên toàn băng fs: `SNR = mean|s|² / σ²`.
 | `blade_amp_rel_body` | biên độ 1 lá / thân | – | 0.25 | **quyết định SNR của micro-Doppler UAV** |
 | `wing_length_m` | sải 1 cánh chim | m | U[0.25, 0.40] | v_tip ≤ A·2πf·L ≈ 10 m/s → ≤ 380 Hz |
 | `wing_point_amp_rel_body` | biên độ điểm cánh / thân | – | 0.3 | – |
-| `T0` | ngưỡng bandwidth | Hz | không có giá trị → dò bằng `calibrate_threshold.py` | |
-| advanced data | mô hình nâng cao | – | Baseline không định nghĩa | `src/data_generator/advanced/` để trống |
+
+Chưa định nghĩa: dữ liệu advanced (`src/data_generator/advanced/` để trống).
 
 ## 3. Nhận xét vật lý cần 3 nhóm lưu ý
 

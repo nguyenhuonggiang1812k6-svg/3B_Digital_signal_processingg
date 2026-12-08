@@ -1,5 +1,5 @@
 {
-  "_comment": "Cấu hình sinh dữ liệu baseline. 'from_baseline' = giá trị lấy trực tiếp từ Baseline.xlsx v1.0. 'missing_in_baseline' = Baseline KHÔNG có; giá trị ở đây là GIẢ ĐỊNH TẠM của nhóm 3B để code chạy được, CẦN 3 nhóm chốt lại.",
+  "_comment": "Cấu hình sinh dữ liệu baseline. 'from_baseline' = giá trị lấy trực tiếp từ Baseline.xlsx v1.0. 'agreed_supplement' = các tham số Baseline.xlsx v1.0 chưa ghi, được 3 nhóm chốt bổ sung ngày 2026-12-08.",
   "baseline_version": "v1.0",
   "from_baseline": {
     "radar_type": "CW",
@@ -31,7 +31,7 @@
       "motion_state": "forward_flight"
     }
   },
-  "missing_in_baseline": {
+  "agreed_supplement": {
     "duration_s": 1.0,
     "n_samples_per_class_eval": 50,
     "n_samples_per_class_train": 50,

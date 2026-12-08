@@ -101,4 +101,5 @@ Hoặc chạy tất cả: `./run_all.sh` (≈ 2 phút).
 Radar CW, fc = 5.8 GHz, fs = 100 kHz, UAV 4 cánh bay thẳng đều, chim 2 cánh vỗ 5 Hz (15–45°, 5–9 điểm),
 nhiễu Gauss, clutter 0, STFT Hann / nperseg 128 / noverlap 96 / hop 32 / nfft 256.
 Quy trình: STFT → micro-Doppler → bandwidth B → B > T0 ? drone : chim.
-Chi tiết và danh sách tham số còn **thiếu**: [docs/data-model.md](docs/data-model.md).
+Các tham số Baseline.xlsx chưa ghi (thời lượng, tốc độ rotor, chiều dài lá, ...) đã được 3 nhóm chốt bổ sung ngày 2026-12-08.
+Chi tiết toàn bộ tham số: [docs/data-model.md](docs/data-model.md).

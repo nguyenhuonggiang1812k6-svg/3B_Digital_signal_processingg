@@ -20,8 +20,9 @@ Mô hình tín hiệu (radar CW, 1 kênh I/Q phức, băng gốc):
          tổng số điểm 1+2K ∈ {5, 7, 9}  (Baseline: 5–9 điểm phản xạ).
   Clutter = 0 (Baseline) → không sinh lớp 'clutter'.
 
-Toàn bộ giá trị trong khối 'missing_in_baseline' của configs/baseline_generator.json là
-GIẢ ĐỊNH TẠM (Baseline chưa có), xem docs/data-model.md.
+Các tham số Baseline.xlsx v1.0 chưa ghi (thời lượng, tốc độ rotor, chiều dài lá, ...) nằm trong khối
+'agreed_supplement' của configs/baseline_generator.json: 3 nhóm chốt bổ sung ngày 2026-12-08,
+xem docs/data-model.md §2b.
 """
 from __future__ import annotations
 
@@ -46,13 +47,13 @@ def unit(v):
     return v / np.linalg.norm(v)
 
 
-def draw_geometry(rng, miss):
+def draw_geometry(rng, supp):
     """Vị trí ban đầu, hướng bay, vận tốc. Bay thẳng đều: p(t) = p0 + v·h·t."""
-    R0 = rng.uniform(*miss["range_m"])
-    az = np.deg2rad(rng.uniform(*miss["azimuth_deg"]))
-    el = np.deg2rad(rng.uniform(*miss["elevation_deg"]))
-    v = rng.uniform(*miss["speed_mps"])
-    alpha = np.deg2rad(rng.uniform(*miss["aspect_angle_deg"]))
+    R0 = rng.uniform(*supp["range_m"])
+    az = np.deg2rad(rng.uniform(*supp["azimuth_deg"]))
+    el = np.deg2rad(rng.uniform(*supp["elevation_deg"]))
+    v = rng.uniform(*supp["speed_mps"])
+    alpha = np.deg2rad(rng.uniform(*supp["aspect_angle_deg"]))
     approach = rng.random() < 0.5
 
     u = np.array([np.cos(el) * np.cos(az), np.cos(el) * np.sin(az), np.sin(el)])  # LOS
@@ -155,17 +156,17 @@ def add_awgn(s, snr_db, rng):
 
 
 def generate(cfg, split, out_root: Path, start_index: int):
-    base, miss = cfg["from_baseline"], cfg["missing_in_baseline"]
+    base, supp = cfg["from_baseline"], cfg["agreed_supplement"]
     fs, fc = float(base["fs_hz"]), float(base["fc_hz"])
     lam = C0 / fc
-    N = int(round(miss["duration_s"] * fs))
+    N = int(round(supp["duration_s"] * fs))
     t = np.arange(N) / fs
 
     if split == "eval":
-        n_per, seed = miss["n_samples_per_class_eval"], miss["seed_eval"]
+        n_per, seed = supp["n_samples_per_class_eval"], supp["seed_eval"]
         data_dir, gt_dir = out_root / "data" / "baseline", out_root / "data" / "tests"
     else:
-        n_per, seed = miss["n_samples_per_class_train"], miss["seed_train"]
+        n_per, seed = supp["n_samples_per_class_train"], supp["seed_train"]
         data_dir = gt_dir = out_root / "data" / "train"
     data_dir.mkdir(parents=True, exist_ok=True)
     gt_dir.mkdir(parents=True, exist_ok=True)
@@ -177,12 +178,12 @@ def generate(cfg, split, out_root: Path, start_index: int):
     for i, cls in enumerate(labels):
         idx = start_index + i
         sid = f"STR_{ID_DATE}_{idx:03d}"
-        geo = draw_geometry(rng, miss)
+        geo = draw_geometry(rng, supp)
         if cls == "uav":
-            s, tr = simulate_uav(t, geo, miss["drone"], rng, lam)
+            s, tr = simulate_uav(t, geo, supp["drone"], rng, lam)
             motion = base["drone"]["motion_state"]
         else:
-            s, tr = simulate_bird(t, geo, base["bird"], miss["bird"], rng, lam)
+            s, tr = simulate_bird(t, geo, base["bird"], supp["bird"], rng, lam)
             motion = base["bird"]["motion_state"]
         snr_db = float(rng.uniform(*base["snr_db_range"]))
         x = add_awgn(s, snr_db, rng).astype(np.complex64)[None, :]     # [channels=1, time]
@@ -229,7 +230,7 @@ def generate(cfg, split, out_root: Path, start_index: int):
         print(f"{sid}  {cls:4s}  SNR={snr_db:6.2f} dB  v_r={geo['v_rad']:6.2f} m/s  "
               f"f_D,body={gt['true_body_doppler_hz']:8.1f} Hz")
     save_json({"split": split, "seed": seed, "fc_GHz": fc / 1e9, "fs_Hz": fs,
-               "duration_s": miss["duration_s"], "samples": manifest},
+               "duration_s": supp["duration_s"], "samples": manifest},
               data_dir / f"manifest_{split}.json")
     return manifest
 

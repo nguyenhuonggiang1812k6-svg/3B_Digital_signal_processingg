@@ -44,5 +44,5 @@ Exit code: 0 thành công · 2 thiếu tệp · 3 sai định dạng/tham số (
 ## 5. Versioning and compatibility
 
 - Interface version: v1.0
-- Latest change: 2026-12-08 — code theo Baseline.xlsx v1.0, fc = 5.8 GHz
+- Latest change: 2026-12-08 — code theo Baseline.xlsx v1.0 + phần bổ sung 3 nhóm chốt cùng ngày, fc = 5.8 GHz
 - Backward-compatibility policy: STFT (Hann/128/96/256/32) là cố định; mọi thay đổi phải được 3 nhóm thống nhất.
