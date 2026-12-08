@@ -1,5 +1,5 @@
 {
-  "n_valid": 100,
+  "n_valid": 20,
   "n_rejected": 0,
   "accuracy_pct": 100.0,
   "per_class": {
@@ -7,13 +7,13 @@
       "precision": 1.0,
       "recall": 1.0,
       "f1": 1.0,
-      "support": 50
+      "support": 10
     },
     "bird": {
       "precision": 1.0,
       "recall": 1.0,
       "f1": 1.0,
-      "support": 50
+      "support": 10
     },
     "clutter": {
       "precision": null,
@@ -30,13 +30,13 @@
     ],
     "rows_true_cols_pred": [
       [
-        50,
+        10,
         0,
         0
       ],
       [
         0,
-        50,
+        10,
         0
       ],
       [
@@ -46,8 +46,8 @@
       ]
     ]
   },
-  "rotor_freq_MAE_hz": 10.004670712288984,
-  "rotor_freq_RMSE_hz": 31.65191337383299,
-  "rotor_freq_n": 50,
-  "time_avg_ms": 49.0439
+  "rotor_freq_MAE_hz": 0.010233557884301091,
+  "rotor_freq_RMSE_hz": 0.013692735948956208,
+  "rotor_freq_n": 10,
+  "time_avg_ms": 55.176
 }

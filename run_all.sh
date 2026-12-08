@@ -9,3 +9,4 @@ python src/algorithm/calibrate_threshold.py                             # tìm T
 python src/algorithm/run_batch.py                                       # dự đoán → artifacts/predictions
 python src/evaluator/evaluate.py                                        # metrics + results.csv
 python src/algorithm/plot_examples.py                                   # hình minh họa
+python src/data_generator/baseline/plot_dataset_overview.py             # hình tổng quan 20 mẫu

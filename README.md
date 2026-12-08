@@ -101,5 +101,7 @@ Hoặc chạy tất cả: `./run_all.sh` (≈ 2 phút).
 Radar CW, fc = 5.8 GHz, fs = 100 kHz, UAV 4 cánh bay thẳng đều (9 điểm: thân + 8 mũi lá), chim 2 cánh vỗ 5 Hz (15–45°, 5–9 điểm),
 nhiễu Gauss, clutter 0, STFT Hann / nperseg 128 / noverlap 96 / hop 32 / nfft 256.
 Quy trình: STFT → micro-Doppler → bandwidth B → B > T0 ? drone : chim.
+Đầu vào mỗi mẫu: 1 file CSV tín hiệu (3 cột `t_s, I, Q`) + 1 file JSON metadata; danh sách 20 mẫu ở
+[data/baseline/danh_sach_mau_eval.csv](data/baseline/danh_sach_mau_eval.csv), hình tổng quan ở `artifacts/figures/fig_dataset_overview.png`.
 Các tham số Baseline.xlsx chưa ghi (thời lượng, tốc độ rotor, chiều dài lá, ...) đã được 3 nhóm chốt bổ sung ngày 2026-12-08.
 Chi tiết toàn bộ tham số: [docs/data-model.md](docs/data-model.md).

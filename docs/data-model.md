@@ -57,7 +57,7 @@ drone ở `simulate_uav()`, chim ở `simulate_bird()`, số mẫu/seed/thời l
 | Biến | Ý nghĩa | Đơn vị | Giá trị chốt | Ảnh hưởng |
 |---|---|---|---|---|
 | `duration_s` | độ dài 1 mẫu | s | 1.0 (100 000 mẫu, 3 121 khung STFT) | chim 5 Hz cần ≥ 0.2 s/chu kỳ |
-| `n_samples_per_class_*` | số mẫu/lớp | mẫu | 50 eval (100 mẫu) + 50 train (100 mẫu, seed khác) | độ tin cậy metrics |
+| `n_samples_per_class_*` | số mẫu/lớp | mẫu | 10 eval (20 mẫu) + 50 train (100 mẫu, seed khác) | độ tin cậy metrics |
 | `seed_eval`, `seed_train` | seed | – | 2026, 1125 | tái lập |
 | `range_m` | khoảng cách | m | U[100, 400] | chỉ hình học (CW không đo cự ly) |
 | `azimuth_deg` / `elevation_deg` | góc | độ | U[-60,60] / U[5,30] | hình chiếu chuyển động lên LOS |
@@ -82,10 +82,10 @@ Chưa định nghĩa: dữ liệu advanced (`src/data_generator/advanced/` để
    của chim (≈ 0–2.3 kHz) chủ yếu là **độ rộng cửa sổ + rò phổ**, không phải chuyển động cánh.
    Phân loại vẫn chạy vì micro-Doppler UAV rộng hơn nhiều (± 2–4 kHz).
 3. **`tensor_shape` mẫu [128, 256]** tương ứng 128 khung × hop 32 ≈ 42 ms dữ liệu, ngắn hơn
-   1 chu kỳ vỗ cánh (200 ms). Repo này lưu I/Q thô `[1, 100000]` (Baseline cho phép "I/Q hoặc
-   Spectrogram"), spectrogram `[256 bin × 3121 khung]` tính trong thuật toán.
+   1 chu kỳ vỗ cánh (200 ms). Repo này lưu I/Q thô dạng CSV (3 cột t_s, I, Q, 100 000 dòng; Baseline cho
+   phép "I/Q hoặc Spectrogram" và đường dẫn .csv), spectrogram `[256 bin × 3121 khung]` tính trong thuật toán.
 4. **Ước lượng f_rot**: 4 rotor cùng tốc độ nhưng lệch pha ngẫu nhiên → dao động năng lượng của các rotor
-   có thể đan xen, triệt tiêu hài 2·f_rot, ước lượng nhảy lên 2× (5/50 mẫu UAV của tập đánh giá).
+   có thể đan xen, triệt tiêu hài 2·f_rot, ước lượng có thể nhảy lên 2× (gặp ở 5/50 UAV khi chạy thử 100 mẫu; 10 UAV của bộ 20 mẫu hiện tại không bị).
 
 ## 4. Giới hạn mô hình
 

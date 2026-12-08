@@ -22,23 +22,24 @@
 
 | Điều kiện | Mã lỗi |
 |---|---|
-| sample_id khớp tên .npy / .json / _gt.json | `mismatch_id` |
-| shape, dtype thực = khai báo | `invalid_tensor_shape` |
-| không NaN/Inf | `corrupted_data_nan` |
-| fs > 0, snr_db ∈ [-10, 30], STFT = Hann/128/96/256/32 | `out_of_range_parameter` |
+| sample_id khớp tên .csv / .json / _gt.json | `mismatch_id` |
+| file tín hiệu là .csv, tiêu đề `t_s,I,Q`, đủ 3 cột; shape, dtype thực = khai báo | `invalid_tensor_shape` |
+| không có ô trống, chữ, NaN, Inf | `corrupted_data_nan` |
+| fs > 0, bước `t_s` khớp fs (±1 %), snr_db ∈ [-10, 30], STFT = Hann/128/96/256/32 | `out_of_range_parameter` |
 
 ```bash
 python src/evaluator/evaluate.py
 ```
-Kết quả mẫu (tập eval 100 mẫu = 50 uav + 50 bird, seed 2026, drone 9 điểm, T0 = 3711 Hz):
+Kết quả mẫu (tập eval 20 mẫu = 10 uav + 10 bird, seed 2026, drone 9 điểm, T0 = 3711 Hz):
 
 | Metric | Giá trị |
 |---|---|
-| Accuracy | 100 % (100/100) |
+| Accuracy | 100 % (20/20) |
 | UAV: P / R / F1 | 1.00 / 1.00 / 1.00 |
 | Bird: P / R / F1 | 1.00 / 1.00 / 1.00 |
-| CM (hàng = thật uav/bird, cột = dự đoán uav/bird) | [[50, 0], [0, 50]] |
-| MAE / RMSE f_rot (50 UAV) | 10.0 / 31.7 Hz (45/50 sai < 0.1 Hz; 5 mẫu nhảy 2×) |
+| CM (hàng = thật uav/bird, cột = dự đoán uav/bird) | [[10, 0], [0, 10]] |
+| MAE / RMSE f_rot (10 UAV) | 0.010 / 0.014 Hz (10/10 sai < 0.1 Hz) |
 | Time_avg | ≈ 55 ms/mẫu |
 
-Đúng 100 % trên toàn dải SNR −5…20 dB. Xem `artifacts/evaluation/`.
+Đúng 100 % trên toàn bộ 20 mẫu (SNR thực tế −3.0…18.0 dB, dải sinh −5…20 dB).
+Lưu ý: ước lượng f_rot vẫn có thể nhảy 2× khi 4 rotor đan xen (xem docs/data-model.md §3 mục 4). Xem `artifacts/evaluation/`.

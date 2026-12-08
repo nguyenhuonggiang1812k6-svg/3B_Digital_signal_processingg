@@ -26,7 +26,7 @@ temp/
 *.tmp
 
 
-# Dữ liệu sinh ra (tái lập bằng seed, ~77 MB mỗi tập) — không commit
+# Dữ liệu sinh ra (tái lập bằng seed; CSV ≈ 3.2 MB/mẫu: eval 20 mẫu ≈ 64 MB, train 100 mẫu ≈ 320 MB) — không commit
 data/baseline/STR_*
 data/baseline/manifest_*.json
 data/tests/STR_*

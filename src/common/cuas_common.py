@@ -3,8 +3,9 @@ cuas_common.py — Thư viện dùng chung cho generator / algorithm / evaluator
 
 Mọi quy ước ở đây bám theo Baseline v1.0 (Baseline.xlsx, 3 nhóm thống nhất):
   - STFT: Hann, nperseg=128, noverlap=96 (75 %), hop=32, nfft=256
-  - Gói dữ liệu: data/baseline/<sample_id>.npy + data/baseline/<sample_id>.json
-                 data/tests/<sample_id>_gt.json
+  - Gói dữ liệu: data/baseline/<sample_id>.csv  (tín hiệu: 3 cột t_s, I, Q — CHỈ nhận CSV)
+                 data/baseline/<sample_id>.json (metadata)
+                 data/tests/<sample_id>_gt.json (nhãn thật)
   - Mã lỗi validator: mismatch_id, invalid_tensor_shape, corrupted_data_nan,
                       out_of_range_parameter
 """
@@ -68,6 +69,65 @@ def resolve_path(p, base: Path | None = None) -> Path:
         return p
     cand = (base or REPO_ROOT) / p
     return cand if cand.exists() or base is None else REPO_ROOT / p
+
+
+def resolve_tensor_path(meta_path: Path, tensor_file) -> Path:
+    """
+    Tìm file tín hiệu của 1 mẫu. Ưu tiên file CÙNG THƯ MỤC với metadata .json
+    (vd data/challenge/Team-xx/STR_..._001.csv) để không mở nhầm file trùng tên
+    của repo mình; nếu không có mới dùng đường dẫn tính từ gốc repo.
+    """
+    tensor_file = Path(str(tensor_file))
+    sibling = Path(meta_path).parent / tensor_file.name
+    if sibling.exists():
+        return sibling
+    return resolve_path(tensor_file)
+
+
+# ---------------------------------------------------------------------------
+# Tín hiệu dạng CSV: 3 cột t_s, I, Q  ⇄  tensor complex64 [1, N] = I + jQ
+# ---------------------------------------------------------------------------
+CSV_COLUMNS = ["t_s", "I", "Q"]
+
+
+def save_tensor_csv(path, x, fs: float) -> None:
+    """Ghi I/Q ra CSV. '%.9g' đủ để đọc lại float32 không sai 1 bit."""
+    x = np.asarray(x).reshape(-1)
+    t = np.arange(x.size) / fs
+    np.savetxt(path, np.column_stack([t, x.real, x.imag]), delimiter=",",
+               fmt=["%.6f", "%.9g", "%.9g"], header=",".join(CSV_COLUMNS), comments="")
+
+
+def load_tensor_csv(path, fs: float | None = None) -> np.ndarray:
+    """
+    Đọc CSV (t_s, I, Q) → tensor complex64 shape [1, N].
+    Lỗi định dạng được đổi sang mã lỗi Baseline:
+      không phải .csv / sai cột        → invalid_tensor_shape
+      ô trống, chữ, NaN, Inf           → corrupted_data_nan
+      bước thời gian không khớp fs     → out_of_range_parameter
+    """
+    path = Path(path)
+    if path.suffix.lower() != ".csv":
+        raise BaselineError("invalid_tensor_shape",
+                            f"chỉ nhận file .csv (3 cột t_s, I, Q), nhận được '{path.name}'")
+    with open(path, "r", encoding="utf-8") as f:
+        header = [h.strip() for h in f.readline().strip().split(",")]
+    if header != CSV_COLUMNS:
+        raise BaselineError("invalid_tensor_shape", f"dòng tiêu đề CSV phải là t_s,I,Q, nhận được {header}")
+    try:
+        d = np.loadtxt(path, delimiter=",", skiprows=1, dtype=np.float64, ndmin=2)
+    except ValueError as e:
+        raise BaselineError("corrupted_data_nan", f"CSV có ô trống hoặc giá trị không phải số ({e})")
+    if d.shape[1] != 3 or d.shape[0] < 2:
+        raise BaselineError("invalid_tensor_shape", f"CSV phải có 3 cột và ≥ 2 dòng, nhận được {d.shape}")
+    if not np.all(np.isfinite(d)):
+        raise BaselineError("corrupted_data_nan", "CSV chứa NaN/Inf")
+    if fs is not None:
+        fs_csv = 1.0 / np.median(np.diff(d[:, 0]))
+        if abs(fs_csv - fs) > 0.01 * fs:
+            raise BaselineError("out_of_range_parameter",
+                                f"bước thời gian trong CSV ứng với fs = {fs_csv:.0f} Hz, metadata ghi {fs:.0f} Hz")
+    return (d[:, 1] + 1j * d[:, 2]).astype(np.complex64)[None, :]
 
 
 # ---------------------------------------------------------------------------
@@ -139,7 +199,7 @@ def validate_sample(meta_path, gt_path=None, check_tensor=True):
         raise BaselineError("mismatch_id", f"sample_id '{sid}' sai định dạng STR_YYYYMMDD_XXX")
     if meta_path.stem != sid:
         raise BaselineError("mismatch_id", f"tên file metadata '{meta_path.stem}' != sample_id '{sid}'")
-    tensor_path = resolve_path(meta.get("tensor_file", ""))
+    tensor_path = resolve_tensor_path(meta_path, meta.get("tensor_file", ""))
     if tensor_path.stem != sid:
         raise BaselineError("mismatch_id", f"tensor_file '{tensor_path.name}' != sample_id '{sid}'")
     if gt_path is not None:
@@ -163,7 +223,7 @@ def validate_sample(meta_path, gt_path=None, check_tensor=True):
     if check_tensor:
         if not tensor_path.exists():
             raise FileNotFoundError(tensor_path)
-        x = np.load(tensor_path, allow_pickle=False)
+        x = load_tensor_csv(tensor_path, float(fs))      # chỉ nhận CSV (t_s, I, Q)
         # --- 2. shape + dtype ---------------------------------------------
         if list(x.shape) != list(meta.get("tensor_shape", [])):
             raise BaselineError("invalid_tensor_shape",

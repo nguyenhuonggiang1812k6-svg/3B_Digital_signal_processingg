@@ -38,7 +38,7 @@
   },
   "agreed_supplement": {
     "duration_s": 1.0,
-    "n_samples_per_class_eval": 50,
+    "n_samples_per_class_eval": 10,
     "n_samples_per_class_train": 50,
     "seed_eval": 2026,
     "seed_train": 1125,

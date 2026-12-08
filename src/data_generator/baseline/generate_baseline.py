@@ -5,8 +5,12 @@ Chạy (từ gốc repo):
     python src/data_generator/baseline/generate_baseline.py --split eval
     python src/data_generator/baseline/generate_baseline.py --split train
 
-    split=eval  → data/baseline/<sample_id>.npy|.json  +  data/tests/<sample_id>_gt.json
+    split=eval  → data/baseline/<sample_id>.csv|.json  +  data/tests/<sample_id>_gt.json
     split=train → data/train/...  (tập riêng chỉ để dò ngưỡng T0, KHÔNG dùng để chấm)
+
+    <sample_id>.csv : tín hiệu, 3 cột t_s, I, Q (100 000 dòng = 1 s ở fs = 100 kHz)
+    <sample_id>.json: metadata (fs, SNR, góc, stft_params, tensor_file → file .csv)
+    danh_sach_mau_<split>.csv: bảng tóm tắt mọi mẫu (nhãn, SNR, vận tốc, f_rot, ...)
 
 Mô hình tín hiệu (radar CW, 1 kênh I/Q phức, băng gốc):
 
@@ -35,7 +39,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from common.cuas_common import (C0, REPO_ROOT, SCHEMA_VERSION, BASELINE_STFT,  # noqa: E402
-                                load_json, save_json)
+                                load_json, save_json, save_tensor_csv)
 
 ID_DATE = "20261208"          # phần YYYYMMDD của sample_id (cố định để tái lập)
 TIMESTAMP0 = 1765152000.0     # Unix s, 2026-12-08 00:00 UTC (mốc tái lập)
@@ -193,8 +197,8 @@ def generate(cfg, split, out_root: Path, start_index: int):
         snr_db = float(rng.uniform(*base["snr_db_range"]))
         x = add_awgn(s, snr_db, rng).astype(np.complex64)[None, :]     # [channels=1, time]
 
-        rel = (data_dir / f"{sid}.npy").relative_to(out_root).as_posix()
-        np.save(data_dir / f"{sid}.npy", x)
+        rel = (data_dir / f"{sid}.csv").relative_to(out_root).as_posix()
+        save_tensor_csv(data_dir / f"{sid}.csv", x, fs)               # 3 cột t_s, I, Q
         meta = {
             "sample_id": sid,
             "version": SCHEMA_VERSION,
@@ -204,6 +208,7 @@ def generate(cfg, split, out_root: Path, start_index: int):
             "tensor_file": rel,
             "tensor_shape": list(x.shape),
             "dtype": str(x.dtype),
+            "tensor_format": "csv: 3 cột t_s, I, Q → đọc thành complex64 [1, N] = I + jQ",
             "scale": "linear",
             "radar_type": base["radar_type"],
             "range": round(geo["R0"], 2),
@@ -230,13 +235,25 @@ def generate(cfg, split, out_root: Path, start_index: int):
                 gt[k] = round(tr[k], 3)
         save_json(meta, data_dir / f"{sid}.json")
         save_json(gt, gt_dir / f"{sid}_gt.json")
-        manifest.append({"sample_id": sid, "class": cls, "snr_db": meta["snr_db"],
-                         "rotor_freq": gt["rotor_freq"], "radial_velocity": gt["radial_velocity"]})
+        manifest.append({"sample_id": sid, "file": f"{sid}.csv", "class": cls, "snr_db": meta["snr_db"],
+                         "radial_velocity": gt["radial_velocity"],
+                         "body_doppler_hz": gt["true_body_doppler_hz"],
+                         "rotor_freq": gt["rotor_freq"],
+                         "flap_amplitude_deg": gt.get("flap_amplitude_deg"),
+                         "n_scatter_points": gt["n_scatter_points"],
+                         "range_m": meta["range"], "elevation_deg": meta["elevation"]})
         print(f"{sid}  {cls:4s}  SNR={snr_db:6.2f} dB  v_r={geo['v_rad']:6.2f} m/s  "
               f"f_D,body={gt['true_body_doppler_hz']:8.1f} Hz")
     save_json({"split": split, "seed": seed, "fc_GHz": fc / 1e9, "fs_Hz": fs,
                "duration_s": supp["duration_s"], "samples": manifest},
               data_dir / f"manifest_{split}.json")
+    # Bảng tóm tắt dạng CSV (mở bằng Excel) — 1 dòng / mẫu
+    cols = list(manifest[0].keys())
+    with open(data_dir / f"danh_sach_mau_{split}.csv", "w", encoding="utf-8") as f:
+        f.write(",".join(cols) + "\n")
+        for row in manifest:
+            f.write(",".join("" if row[c] is None else str(round(row[c], 3) if isinstance(row[c], float) else row[c])
+                             for c in cols) + "\n")
     return manifest
 
 

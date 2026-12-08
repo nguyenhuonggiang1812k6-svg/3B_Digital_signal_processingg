@@ -70,7 +70,7 @@ def main(argv=None):
             log.append(f"{sid}\t{code}\t{e}")
             continue
         gt = load_json(gt_path)
-        rows.append((f"{sid}.npy", gt["class"], pred["predicted_class"]))
+        rows.append((f"{sid}.csv", gt["class"], pred["predicted_class"]))
         snrs.append(meta["snr_db"])
         times.append(pred.get("processing_time_ms", np.nan))
         if gt["class"] == "uav" and gt.get("rotor_freq") is not None \
