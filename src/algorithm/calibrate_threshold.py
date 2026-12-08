@@ -62,7 +62,8 @@ def main(argv=None):
         df = meta["fs"] / cfg["stft"]["nfft"]          # bước bin Doppler = 390.6 Hz
         r = detect(x, meta["fs"], cfg_cal)
         bws.append(r["bandwidth_hz"]); ys.append(gt["class"] == "uav")
-        snrs.append(np.nan if meta.get("snr_db") is None else meta["snr_db"])
+        snr = gt.get("snr_db", meta.get("snr_db"))
+        snrs.append(np.nan if snr is None else snr)
     bw, y = np.array(bws), np.array(ys)
     T0, acc = best_threshold(bw, y, df)
     cfg["detector"]["T0_hz"] = round(T0, 1)

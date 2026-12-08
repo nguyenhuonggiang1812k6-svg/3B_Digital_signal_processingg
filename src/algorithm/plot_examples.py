@@ -26,8 +26,8 @@ def pick(cls, data_dir, gt_dir):
         gt = load_json(g)
         if gt["class"] != cls:
             continue
-        side = Path(data_dir) / f"{gt['sample_id']}.json"            # SNR lấy từ .json nếu có
-        snr = load_json(side).get("snr_db", -np.inf) if side.exists() else -np.inf
+        snr = gt.get("snr_db")                                        # SNR nằm trong nhãn thật
+        snr = -np.inf if snr is None else snr
         if best is None or snr > best[1]:
             best = (gt["sample_id"], snr)
     return best[0]
@@ -51,6 +51,7 @@ def main(argv=None):
         sid = sids[cls]
         meta, x = load_sample(Path(a.data_dir) / f"{sid}.csv")
         gt = load_json(Path(a.gt_dir) / f"{sid}_gt.json")
+        snr = gt.get("snr_db", meta.get("snr_db"))
         r = detect(x, meta["fs"], cfg, keep_maps=True)
         f, t = r["f"] / 1e3, r["t"]
         # (a) spectrogram thô
@@ -58,7 +59,7 @@ def main(argv=None):
         im = ax[row, 0].pcolormesh(t, f, P, vmin=vmax - 60, vmax=vmax, shading="auto", cmap="jet")
         ax[row, 0].set(ylim=(-6, 6), xlabel="t [s]", ylabel="Doppler [kHz]",
                        title=f"{cls.upper()} {sid} — STFT thô"
-                             + ("" if meta.get("snr_db") is None else f" (SNR {meta['snr_db']:.1f} dB)"))
+                             + ("" if snr is None else f" (SNR {snr:.1f} dB)"))
         fig.colorbar(im, ax=ax[row, 0], label="dB")
         # (b) micro-Doppler (thân đã về 0 Hz và bị khử), zoom 80 ms
         Pm = to_db(np.abs(r["S_md"]) ** 2); vmax = Pm.max()

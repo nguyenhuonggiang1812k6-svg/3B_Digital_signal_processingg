@@ -45,10 +45,11 @@ def main(argv=None):
     ap.add_argument("--ncol", type=int, default=5, help="số ô mỗi hàng")
     a = ap.parse_args(argv)
 
-    groups = {"uav": [], "bird": []}
+    groups, snr_of = {"uav": [], "bird": []}, {}
     for g in sorted(Path(a.gt_dir).glob("STR_*_gt.json")):
         gt = load_json(g)
         groups.setdefault(gt["class"], []).append(gt["sample_id"])
+        snr_of[gt["sample_id"]] = gt.get("snr_db")                    # SNR nằm trong nhãn thật
     ids = groups["uav"] + groups["bird"]
     ncol = a.ncol
     nrow = int(np.ceil(len(ids) / ncol))
@@ -65,7 +66,8 @@ def main(argv=None):
         color = "tab:red" if cls == "uav" else "tab:green"
         for sp in ax.spines.values():
             sp.set_edgecolor(color); sp.set_linewidth(2.5)
-        snr_txt = "" if meta.get("snr_db") is None else f" · {meta['snr_db']:.0f} dB"
+        snr = snr_of.get(sid, meta.get("snr_db"))
+        snr_txt = "" if snr is None else f" · {snr:.0f} dB"
         ax.set_title(f"{sid[-3:]}{snr_txt}", fontsize=10, color=color, pad=2)
         ax.tick_params(labelsize=7, length=2, pad=1)
     for k in range(len(ids), nrow * ncol):

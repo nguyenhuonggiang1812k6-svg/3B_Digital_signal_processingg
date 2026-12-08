@@ -71,7 +71,8 @@ def main(argv=None):
             continue
         gt = load_json(gt_path)
         rows.append((f"{sid}.csv", gt["class"], pred["predicted_class"]))
-        snrs.append(np.nan if meta.get("snr_db") is None else meta["snr_db"])   # CSV không kèm .json → không có SNR
+        snr = gt.get("snr_db", meta.get("snr_db"))         # SNR nằm trong nhãn thật (hoặc .json nếu có)
+        snrs.append(np.nan if snr is None else snr)
         times.append(pred.get("processing_time_ms", np.nan))
         if gt["class"] == "uav" and gt.get("rotor_freq") is not None \
                 and pred.get("estimated_rotor_freq_hz") is not None:
@@ -123,7 +124,7 @@ def main(argv=None):
              if has_snr else np.array([]))                      # bước 5 dB, phủ hết SNR có trong dữ liệu
     fig, ax = plt.subplots(figsize=(6, 3.8))
     if not has_snr:
-        ax.text(0.5, 0.5, "Không có SNR (mẫu CSV không kèm file .json)", ha="center", va="center",
+        ax.text(0.5, 0.5, "Không có SNR (nhãn thật không ghi snr_db)", ha="center", va="center",
                 transform=ax.transAxes)
     for c, col in (("uav", "tab:red"), ("bird", "tab:green"), (None, "k")):
         acc, ctr = [], []

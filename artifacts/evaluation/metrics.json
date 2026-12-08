@@ -49,5 +49,5 @@
   "rotor_freq_MAE_hz": 0.010233557884301091,
   "rotor_freq_RMSE_hz": 0.013692735948956208,
   "rotor_freq_n": 10,
-  "time_avg_ms": 44.165499999999994
+  "time_avg_ms": 50.45
 }

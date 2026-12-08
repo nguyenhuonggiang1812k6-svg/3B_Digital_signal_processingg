@@ -7,5 +7,9 @@
   "motion_state": "forward_flight",
   "radial_velocity": -7.993,
   "true_body_doppler_hz": -309.28,
-  "n_scatter_points": 9
+  "n_scatter_points": 9,
+  "snr_db": 9.31,
+  "range": 200.93,
+  "azimuth": 36.15,
+  "elevation": 14.9
 }

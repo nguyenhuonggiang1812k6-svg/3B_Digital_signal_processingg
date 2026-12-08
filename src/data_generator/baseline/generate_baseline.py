@@ -4,13 +4,16 @@ generate_baseline.py — Sinh dữ liệu I/Q radar CW cho UAV 4 cánh và chim 
 Chạy (từ gốc repo):
     python src/data_generator/baseline/generate_baseline.py --split eval
     python src/data_generator/baseline/generate_baseline.py --split train
+    python src/data_generator/baseline/generate_baseline.py --split eval --json   # thêm .json kiểu Baseline
 
-    split=eval  → data/baseline/<sample_id>.csv|.json  +  data/tests/<sample_id>_gt.json
+    split=eval  → data/baseline/<sample_id>.csv  +  data/tests/<sample_id>_gt.json
     split=train → data/train/...  (tập riêng chỉ để dò ngưỡng T0, KHÔNG dùng để chấm)
 
-    <sample_id>.csv : tín hiệu, 3 cột t_s, I, Q (100 000 dòng = 1 s ở fs = 100 kHz)
-    <sample_id>.json: metadata (fs, SNR, góc, stft_params, tensor_file → file .csv) — tùy chọn với thuật toán
+    <sample_id>.csv   : tín hiệu, 3 cột t_s, I, Q (100 000 dòng = 1 s ở fs = 100 kHz) — đầu vào thuật toán
+    <sample_id>_gt.json: nhãn thật + thông số kịch bản (SNR, vận tốc, góc, f_rot, ...) — chỉ evaluator đọc
     danh_sach_mau_<split>.csv: bảng tóm tắt mọi mẫu (nhãn, SNR, vận tốc, f_rot, ...)
+    --json (tùy chọn) : ghi thêm <sample_id>.json metadata + manifest_<split>.json theo gói dữ liệu Baseline
+                        (cho nhóm nào vẫn chạy lệnh --input <json>); thuật toán của nhóm 3B không cần.
 
 Mô hình tín hiệu (radar CW, 1 kênh I/Q phức, băng gốc):
 
@@ -159,7 +162,7 @@ def add_awgn(s, snr_db, rng):
     return s + w
 
 
-def generate(cfg, split, out_root: Path, start_index: int):
+def generate(cfg, split, out_root: Path, start_index: int, write_json: bool = False):
     base, supp = cfg["from_baseline"], cfg["agreed_supplement"]
     fs, fc = float(base["fs_hz"]), float(base["fc_hz"])
     lam = C0 / fc
@@ -228,11 +231,17 @@ def generate(cfg, split, out_root: Path, start_index: int):
             "radial_velocity": round(geo["v_rad"], 3),
             "true_body_doppler_hz": round(2 * geo["v_rad"] / lam, 2),
             "n_scatter_points": tr["n_scatter_points"],
+            # thông số kịch bản (trước nằm trong .json metadata) — evaluator dùng snr_db để vẽ Acc theo SNR
+            "snr_db": meta["snr_db"],
+            "range": meta["range"],
+            "azimuth": meta["azimuth"],
+            "elevation": meta["elevation"],
         }
         for k in ("flap_amplitude_deg", "wing_length_m"):
             if k in tr:
                 gt[k] = round(tr[k], 3)
-        save_json(meta, data_dir / f"{sid}.json")
+        if write_json:
+            save_json(meta, data_dir / f"{sid}.json")
         save_json(gt, gt_dir / f"{sid}_gt.json")
         manifest.append({"sample_id": sid, "file": f"{sid}.csv", "class": cls, "snr_db": meta["snr_db"],
                          "radial_velocity": gt["radial_velocity"],
@@ -243,9 +252,10 @@ def generate(cfg, split, out_root: Path, start_index: int):
                          "range_m": meta["range"], "elevation_deg": meta["elevation"]})
         print(f"{sid}  {cls:4s}  SNR={snr_db:6.2f} dB  v_r={geo['v_rad']:6.2f} m/s  "
               f"f_D,body={gt['true_body_doppler_hz']:8.1f} Hz")
-    save_json({"split": split, "seed": seed, "fc_GHz": fc / 1e9, "fs_Hz": fs,
-               "duration_s": supp["duration_s"], "samples": manifest},
-              data_dir / f"manifest_{split}.json")
+    if write_json:
+        save_json({"split": split, "seed": seed, "fc_GHz": fc / 1e9, "fs_Hz": fs,
+                   "duration_s": supp["duration_s"], "samples": manifest},
+                  data_dir / f"manifest_{split}.json")
     # Bảng tóm tắt dạng CSV (mở bằng Excel) — 1 dòng / mẫu
     cols = list(manifest[0].keys())
     with open(data_dir / f"danh_sach_mau_{split}.csv", "w", encoding="utf-8") as f:
@@ -263,10 +273,12 @@ def main(argv=None):
     ap.add_argument("--start-index", type=int, default=None,
                     help="chỉ số XXX đầu tiên (mặc định eval=1, train=501)")
     ap.add_argument("--out-root", default=str(REPO_ROOT))
+    ap.add_argument("--json", action="store_true",
+                    help="ghi thêm <sample_id>.json metadata kiểu Baseline (mặc định chỉ ghi .csv)")
     a = ap.parse_args(argv)
     cfg = load_json(a.config)
     start = a.start_index if a.start_index is not None else (1 if a.split == "eval" else 501)
-    generate(cfg, a.split, Path(a.out_root), start)
+    generate(cfg, a.split, Path(a.out_root), start, write_json=a.json)
     return 0
 
 

@@ -8,6 +8,10 @@
   "radial_velocity": -12.405,
   "true_body_doppler_hz": -479.99,
   "n_scatter_points": 5,
+  "snr_db": 17.53,
+  "range": 371.19,
+  "azimuth": 38.36,
+  "elevation": 6.6,
   "flap_amplitude_deg": 29.435,
   "wing_length_m": 0.4
 }

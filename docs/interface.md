@@ -12,8 +12,8 @@ Baseline đặt clutter = 0 nên tập dữ liệu không có mẫu clutter.
 | Thành phần | Đường dẫn | Nội dung |
 |---|---|---|
 | Measured | `data/baseline/<sample_id>.csv` | **Đầu vào chính, đưa thẳng vào thuật toán.** 3 cột `t_s, I, Q`, N = fs·duration dòng (100 000 dòng = 1 s). Code đọc thành tensor `complex64` shape `[1, N]` = I + jQ; sample_id = tên file, fs = đo từ cột `t_s` |
-| Metadata (tùy chọn) | `data/baseline/<sample_id>.json` | Có thì dùng thêm để kiểm tra (fs, SNR, STFT, shape), không có vẫn chạy. sample_id, version, timestamp, fs, stft_params, tensor_file (→ file .csv), tensor_shape `[1, N]`, dtype `complex64`, tensor_format, scale (`linear`), radar_type (`CW`), range, azimuth, elevation, radial_velocity, snr_db, clutter_level (`none` vì clutter = 0), fc (GHz) |
-| Ground truth | `data/tests/<sample_id>_gt.json` | class, num_rotors, rotor_freq, flapping_freq, motion_state, radial_velocity, true_body_doppler_hz, n_scatter_points; chim thêm flap_amplitude_deg, wing_length_m |
+| Metadata (tùy chọn, mặc định không sinh) | `data/baseline/<sample_id>.json` | Chỉ sinh khi chạy generator với `--json` (gói dữ liệu gốc của Baseline). Có thì thuật toán dùng thêm để kiểm tra (fs, SNR, STFT, shape). sample_id, version, timestamp, fs, stft_params, tensor_file (→ file .csv), tensor_shape `[1, N]`, dtype `complex64`, tensor_format, scale (`linear`), radar_type (`CW`), range, azimuth, elevation, radial_velocity, snr_db, clutter_level (`none` vì clutter = 0), fc (GHz) |
+| Ground truth | `data/tests/<sample_id>_gt.json` | class, num_rotors, rotor_freq, flapping_freq, motion_state, radial_velocity, true_body_doppler_hz, n_scatter_points, snr_db, range, azimuth, elevation; chim thêm flap_amplitude_deg, wing_length_m |
 
 `sample_id` = `STR_YYYYMMDD_XXX`. Nhãn (class, rotor_freq, ...) chỉ nằm trong file GT để thuật
 toán không đọc được nhãn. `radial_velocity` > 0 nghĩa là **tiến lại gần** radar (Doppler dương).
@@ -69,4 +69,6 @@ Exit code: 0 thành công · 2 thiếu tệp · 3 sai định dạng/tham số (
 - Lưu ý tương thích: sheet Interface_Va_CLI của Baseline ghi Measured Data là `.npy / .npz / .h5`, còn sheet
   Baseline_Data_Model (dòng 6, `tensor_file`) cho phép cả `csv`. Nhóm 3B dùng CSV và nhận thẳng file CSV → cần
   3 nhóm thống nhất 1 dạng CSV chung (3 cột `t_s, I, Q`, fs = 100 kHz) trước khi trao đổi dữ liệu.
+  Bộ dữ liệu của nhóm 3B không kèm file metadata `.json`; nhóm nào vẫn chạy `--input <json>` thì sinh lại bằng
+  `generate_baseline.py --json`.
 - Backward-compatibility policy: STFT (Hann/128/96/256/32) là cố định; mọi thay đổi phải được 3 nhóm thống nhất.

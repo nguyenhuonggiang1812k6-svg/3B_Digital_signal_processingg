@@ -5,8 +5,9 @@ Mọi quy ước ở đây bám theo Baseline v1.0 (Baseline.xlsx, 3 nhóm thố
   - STFT: Hann, nperseg=128, noverlap=96 (75 %), hop=32, nfft=256
   - Gói dữ liệu: data/baseline/<sample_id>.csv  (tín hiệu: 3 cột t_s, I, Q — đầu vào chính, đưa thẳng vào
                                                  thuật toán được, kể cả file CSV của nhóm khác)
-                 data/baseline/<sample_id>.json (metadata — TÙY CHỌN, có thì dùng thêm để kiểm tra)
-                 data/tests/<sample_id>_gt.json (nhãn thật, chỉ evaluator đọc)
+                 data/baseline/<sample_id>.json (metadata kiểu Baseline — TÙY CHỌN, mặc định không sinh;
+                                                 có thì dùng thêm để kiểm tra)
+                 data/tests/<sample_id>_gt.json (nhãn thật + SNR, góc, ...; chỉ evaluator đọc)
   - Mã lỗi validator: mismatch_id, invalid_tensor_shape, corrupted_data_nan,
                       out_of_range_parameter
 """
@@ -248,6 +249,9 @@ def _check_gt(gt_path, sid):
     gt = load_json(gt_path)
     if gt.get("sample_id") != sid or gt_path.name != f"{sid}_gt.json":
         raise BaselineError("mismatch_id", f"ground truth '{gt_path.name}' không khớp '{sid}'")
+    snr = gt.get("snr_db")                     # SNR nằm trong file nhãn thật (điều kiện 4 của Baseline)
+    if snr is not None and not (SNR_VALID_RANGE_DB[0] <= float(snr) <= SNR_VALID_RANGE_DB[1]):
+        raise BaselineError("out_of_range_parameter", f"snr_db={snr} (nhãn thật) ngoài [-10, 30] dB")
 
 
 def load_sample(input_path, gt_path=None):
