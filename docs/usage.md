@@ -14,7 +14,7 @@ python src/data_generator/baseline/generate_baseline.py --split train   # data/t
 python src/evaluator/validate_dataset.py                                # kiểm tra 4 điều kiện hợp lệ
 python src/data_generator/baseline/plot_dataset_overview.py             # hình tổng quan 20 mẫu
 ```
-Mỗi mẫu là 1 file CSV (3 cột t_s, I, Q) + 1 file JSON metadata (≈ 3.2 MB/mẫu). Tập đánh giá 20 mẫu
+Mỗi mẫu là 1 file CSV (3 cột t_s, I, Q, ≈ 3.2 MB) — đưa thẳng vào thuật toán; file JSON metadata cùng tên là tùy chọn. Tập đánh giá 20 mẫu
 (`data/baseline` + `data/tests`, ≈ 64 MB) đã commit sẵn; tập train 100 mẫu (≈ 320 MB) không commit, tạo lại
 bằng lệnh trên. Cả 2 tập tái lập đúng từng byte nhờ seed (eval 2026, train 1125).
 
@@ -24,9 +24,10 @@ bằng lệnh trên. Cả 2 tập tái lập đúng từng byte nhờ seed (eval
 
 ```bash
 python src/algorithm/calibrate_threshold.py      # tìm T0 trên data/train, ghi vào configs/stft_hanning_128.json
-python src/algorithm/run_detection.py --input data/baseline/STR_20261208_001.json \
+python src/algorithm/run_detection.py --input data/baseline/STR_20261208_001.csv \
        --config configs/stft_hanning_128.json --output artifacts/predictions/STR_20261208_001.json
 python src/algorithm/run_batch.py                # chạy cả thư mục
+python src/algorithm/run_batch.py --data-dir <thư mục CSV nhóm khác> --out-dir artifacts/predictions_nhom_khac
 python src/algorithm/plot_examples.py            # hình từng bước pipeline
 ```
 

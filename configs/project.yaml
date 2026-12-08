@@ -7,7 +7,7 @@ project:
 runtime:
   language: "Python 3.10+ (numpy, scipy, matplotlib)"
   entrypoint: "src/algorithm/run_detection.py"
-  command: "python src/algorithm/run_detection.py --input <input_json> --config configs/stft_hanning_128.json --output <output_json>"
+  command: "python src/algorithm/run_detection.py --input <input_csv | input_json> --config configs/stft_hanning_128.json --output <output_json>"
   max_runtime_seconds: null           # Baseline chưa quy định
 
 data:

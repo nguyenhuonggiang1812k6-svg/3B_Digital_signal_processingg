@@ -21,14 +21,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from common.cuas_common import REPO_ROOT, baseline_stft, load_json, to_db, validate_sample  # noqa: E402
+from common.cuas_common import REPO_ROOT, baseline_stft, load_json, load_sample, to_db  # noqa: E402
 
 F_MAX_HZ = 6000.0      # chỉ vẽ dải Doppler ±6 kHz (micro-Doppler drone ≤ ~4.7 kHz)
 FRAMES_PER_PIXEL = 20  # gộp 20 khung STFT (6.4 ms) thành 1 cột ảnh cho nhẹ hình
 
 
-def tile(meta_path):
-    meta, x = validate_sample(meta_path)
+def tile(sig_path):
+    meta, x = load_sample(sig_path)
     f, t, S = baseline_stft(x.reshape(-1), meta["fs"])
     keep = np.abs(f) <= F_MAX_HZ
     P = np.abs(S[keep]) ** 2
@@ -57,7 +57,7 @@ def main(argv=None):
     axes = np.atleast_2d(axes)
     for k, sid in enumerate(ids):
         ax = axes[k // ncol, k % ncol]
-        meta, P, t_end = tile(Path(a.data_dir) / f"{sid}.json")
+        meta, P, t_end = tile(Path(a.data_dir) / f"{sid}.csv")
         vmax = P.max()
         ax.imshow(P, origin="lower", aspect="auto", cmap="jet", vmin=vmax - 50, vmax=vmax,
                   extent=[0, t_end, -F_MAX_HZ / 1e3, F_MAX_HZ / 1e3])
@@ -65,7 +65,8 @@ def main(argv=None):
         color = "tab:red" if cls == "uav" else "tab:green"
         for sp in ax.spines.values():
             sp.set_edgecolor(color); sp.set_linewidth(2.5)
-        ax.set_title(f"{sid[-3:]} · {meta['snr_db']:.0f} dB", fontsize=10, color=color, pad=2)
+        snr_txt = "" if meta.get("snr_db") is None else f" · {meta['snr_db']:.0f} dB"
+        ax.set_title(f"{sid[-3:]}{snr_txt}", fontsize=10, color=color, pad=2)
         ax.tick_params(labelsize=7, length=2, pad=1)
     for k in range(len(ids), nrow * ncol):
         axes[k // ncol, k % ncol].axis("off")

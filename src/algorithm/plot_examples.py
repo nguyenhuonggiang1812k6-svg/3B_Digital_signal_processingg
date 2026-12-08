@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from common.cuas_common import REPO_ROOT, load_json, to_db, validate_sample  # noqa: E402
+from common.cuas_common import REPO_ROOT, load_json, load_sample, to_db  # noqa: E402
 from algorithm.cuas_detector import detect  # noqa: E402
 
 
@@ -26,9 +26,10 @@ def pick(cls, data_dir, gt_dir):
         gt = load_json(g)
         if gt["class"] != cls:
             continue
-        meta = load_json(Path(data_dir) / f"{gt['sample_id']}.json")
-        if best is None or meta["snr_db"] > best[1]:
-            best = (gt["sample_id"], meta["snr_db"])
+        side = Path(data_dir) / f"{gt['sample_id']}.json"            # SNR lấy từ .json nếu có
+        snr = load_json(side).get("snr_db", -np.inf) if side.exists() else -np.inf
+        if best is None or snr > best[1]:
+            best = (gt["sample_id"], snr)
     return best[0]
 
 
@@ -48,7 +49,7 @@ def main(argv=None):
     fig, ax = plt.subplots(2, 3, figsize=(15, 8))
     for row, cls in enumerate(("uav", "bird")):
         sid = sids[cls]
-        meta, x = validate_sample(Path(a.data_dir) / f"{sid}.json")
+        meta, x = load_sample(Path(a.data_dir) / f"{sid}.csv")
         gt = load_json(Path(a.gt_dir) / f"{sid}_gt.json")
         r = detect(x, meta["fs"], cfg, keep_maps=True)
         f, t = r["f"] / 1e3, r["t"]
@@ -56,7 +57,8 @@ def main(argv=None):
         P = to_db(np.abs(r["S_raw"]) ** 2); vmax = P.max()
         im = ax[row, 0].pcolormesh(t, f, P, vmin=vmax - 60, vmax=vmax, shading="auto", cmap="jet")
         ax[row, 0].set(ylim=(-6, 6), xlabel="t [s]", ylabel="Doppler [kHz]",
-                       title=f"{cls.upper()} {sid} — STFT thô (SNR {meta['snr_db']:.1f} dB)")
+                       title=f"{cls.upper()} {sid} — STFT thô"
+                             + ("" if meta.get("snr_db") is None else f" (SNR {meta['snr_db']:.1f} dB)"))
         fig.colorbar(im, ax=ax[row, 0], label="dB")
         # (b) micro-Doppler (thân đã về 0 Hz và bị khử), zoom 80 ms
         Pm = to_db(np.abs(r["S_md"]) ** 2); vmax = Pm.max()

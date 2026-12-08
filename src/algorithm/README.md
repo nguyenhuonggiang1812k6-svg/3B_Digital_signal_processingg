@@ -10,8 +10,8 @@ x[n] ─► STFT Hann 128/96/256 ─► f_body (đỉnh phổ TB, tinh chỉnh F
 | File | Vai trò |
 |---|---|
 | `cuas_detector.py` | lõi thuật toán (`detect()`) |
-| `run_detection.py` | CLI chuẩn Baseline (`--input --config --output`, exit code) |
-| `run_batch.py` | chạy cả thư mục → `artifacts/predictions/` |
+| `run_detection.py` | CLI chuẩn Baseline (`--input --config --output`, exit code); `--input` nhận thẳng file `.csv` (t_s, I, Q) hoặc `.json` |
+| `run_batch.py` | chạy mọi file `.csv` trong 1 thư mục → `artifacts/predictions/` (dùng được cho CSV của nhóm khác) |
 | `calibrate_threshold.py` | dò T0 trên `data/train` → ghi vào `configs/stft_hanning_128.json` |
 | `plot_examples.py` | hình minh họa → `artifacts/figures/fig_pipeline_examples.png` |
 

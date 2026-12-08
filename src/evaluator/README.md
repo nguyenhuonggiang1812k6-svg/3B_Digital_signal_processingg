@@ -20,13 +20,16 @@
 
 ## Điều kiện hợp lệ → mã lỗi (mẫu bị loại, ghi `artifacts/evaluation/evaluator.log`)
 
+Mỗi mẫu = 1 file `<sample_id>.csv`. Các kiểm tra trên metadata (fs, SNR, STFT, shape khai báo) chỉ chạy khi có
+file `.json` cùng tên; CSV không kèm `.json` vẫn được chấm (hình accuracy theo SNR khi đó để trống).
+
 | Điều kiện | Mã lỗi |
 |---|---|
-| sample_id khớp tên .csv / .json / _gt.json | `mismatch_id` |
-| file tín hiệu là .csv, tiêu đề `t_s,I,Q`, cả file đúng 3 cột; shape, dtype thực = khai báo | `invalid_tensor_shape` |
+| sample_id khớp tên .csv / .json / _gt.json; `tensor_file` trong .json trỏ đúng file .csv | `mismatch_id` |
+| file tín hiệu là .csv, tiêu đề `t_s,I,Q`, cả file đúng 3 cột, ≥ 128 dòng; shape, dtype thực = khai báo | `invalid_tensor_shape` |
 | không có dòng thiếu ô, ô trống, chữ, NaN, Inf | `corrupted_data_nan` |
 | fs > 0, `t_s` tăng và khớp fs (±1 %), snr_db ∈ [-10, 30], STFT = Hann/128/96/256/32 | `out_of_range_parameter` |
-| không tìm thấy file .json / .csv (file .csv phải nằm cạnh file .json) | thiếu tệp (exit 2) |
+| không tìm thấy file .csv (hoặc .json khi chạy kiểu Baseline) | thiếu tệp (exit 2) |
 
 ```bash
 python src/evaluator/evaluate.py

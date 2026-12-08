@@ -24,7 +24,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from common.cuas_common import CLASSES, REPO_ROOT, BaselineError, load_json, save_json, validate_sample  # noqa: E402
+from common.cuas_common import CLASSES, REPO_ROOT, BaselineError, load_json, load_sample, save_json  # noqa: E402
 
 
 def confusion(y_true, y_pred, labels=CLASSES):
@@ -54,10 +54,10 @@ def main(argv=None):
     rows, log, mae_err, times, snrs = [], [], [], [], []
     for gt_path in sorted(Path(a.gt_dir).glob("STR_*_gt.json")):
         sid = gt_path.name[:-len("_gt.json")]
-        meta_path = Path(a.data_dir) / f"{sid}.json"
+        sig_path = Path(a.data_dir) / f"{sid}.csv"            # file tín hiệu (json cùng tên: tùy chọn)
         pred_path = Path(a.pred_dir) / f"{sid}.json"
         try:
-            meta, _ = validate_sample(meta_path, gt_path, check_tensor=True)
+            meta, _ = load_sample(sig_path, gt_path)
             if not pred_path.exists():
                 raise BaselineError("mismatch_id", f"không có dự đoán cho {sid}")
             pred = load_json(pred_path)
@@ -71,7 +71,7 @@ def main(argv=None):
             continue
         gt = load_json(gt_path)
         rows.append((f"{sid}.csv", gt["class"], pred["predicted_class"]))
-        snrs.append(meta["snr_db"])
+        snrs.append(np.nan if meta.get("snr_db") is None else meta["snr_db"])   # CSV không kèm .json → không có SNR
         times.append(pred.get("processing_time_ms", np.nan))
         if gt["class"] == "uav" and gt.get("rotor_freq") is not None \
                 and pred.get("estimated_rotor_freq_hz") is not None:
@@ -116,20 +116,28 @@ def main(argv=None):
     fig.tight_layout(); fig.savefig(out / "confusion_matrix.png", dpi=150); plt.close(fig)
 
     # --- Hình: accuracy theo SNR ---------------------------------------------
-    s = np.array(snrs); ok = np.array([a_ == b_ for a_, b_ in zip(yt, yp)])
+    s = np.array(snrs, dtype=float); ok = np.array([a_ == b_ for a_, b_ in zip(yt, yp)])
     cls = np.array(yt)
-    edges = np.arange(5 * np.floor(s.min() / 5), 5 * np.floor(s.max() / 5) + 10, 5)   # bước 5 dB, phủ hết SNR
+    has_snr = np.isfinite(s).any()
+    edges = (np.arange(5 * np.floor(np.nanmin(s) / 5), 5 * np.floor(np.nanmax(s) / 5) + 10, 5)
+             if has_snr else np.array([]))                      # bước 5 dB, phủ hết SNR có trong dữ liệu
     fig, ax = plt.subplots(figsize=(6, 3.8))
+    if not has_snr:
+        ax.text(0.5, 0.5, "Không có SNR (mẫu CSV không kèm file .json)", ha="center", va="center",
+                transform=ax.transAxes)
     for c, col in (("uav", "tab:red"), ("bird", "tab:green"), (None, "k")):
         acc, ctr = [], []
         for lo, hi in zip(edges[:-1], edges[1:]):
             m = (s >= lo) & (s < hi) & ((cls == c) if c else True)
             if m.any():
                 acc.append(100 * ok[m].mean()); ctr.append((lo + hi) / 2)
-        ax.plot(ctr, acc, "o-", color=col, label=c or "tổng")
+        if ctr:
+            ax.plot(ctr, acc, "o-", color=col, label=c or "tổng")
     ax.set(xlabel="SNR [dB]", ylabel="Accuracy / Recall [%]", ylim=(0, 105),
            title="Độ chính xác theo SNR (tập đánh giá)")
-    ax.grid(alpha=.3); ax.legend()
+    ax.grid(alpha=.3)
+    if has_snr:
+        ax.legend()
     fig.tight_layout(); fig.savefig(out / "accuracy_vs_snr.png", dpi=150); plt.close(fig)
 
     print(f"Accuracy = {metrics['accuracy_pct']:.1f} %  ({len(rows)} mẫu hợp lệ, {len(log)} bị loại)")

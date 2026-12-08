@@ -86,9 +86,9 @@ python src/data_generator/baseline/generate_baseline.py --split train
 
 # Run the algorithm
 python src/algorithm/calibrate_threshold.py          # tìm ngưỡng T0
-python src/algorithm/run_detection.py --input data/baseline/STR_20261208_001.json \
+python src/algorithm/run_detection.py --input data/baseline/STR_20261208_001.csv \
        --config configs/stft_hanning_128.json --output artifacts/predictions/STR_20261208_001.json
-python src/algorithm/run_batch.py                    # cả thư mục
+python src/algorithm/run_batch.py                    # cả thư mục (--data-dir <thư mục CSV của nhóm khác>)
 
 # Run the evaluator
 python src/evaluator/evaluate.py                     # → artifacts/evaluation/results.csv, metrics.json
@@ -101,7 +101,8 @@ Hoặc chạy tất cả: `./run_all.sh` (≈ 1 phút).
 Radar CW, fc = 5.8 GHz, fs = 100 kHz, UAV 4 cánh bay thẳng đều (9 điểm: thân + 8 mũi lá), chim 2 cánh vỗ 5 Hz (15–45°, 5–9 điểm),
 nhiễu Gauss, clutter 0, STFT Hann / nperseg 128 / noverlap 96 / hop 32 / nfft 256.
 Quy trình: STFT → micro-Doppler → bandwidth B → B > T0 ? drone : chim.
-Đầu vào mỗi mẫu: 1 file CSV tín hiệu (3 cột `t_s, I, Q`) + 1 file JSON metadata. Bộ dữ liệu đánh giá 20 mẫu
+Đầu vào mỗi mẫu: **1 file CSV** tín hiệu (3 cột `t_s, I, Q`), đưa thẳng vào thuật toán (file JSON metadata cùng tên là
+tùy chọn, có thì dùng để kiểm tra thêm). Bộ dữ liệu đánh giá 20 mẫu
 (10 drone + 10 chim) có sẵn trong [data/baseline/](data/baseline/) (nhãn thật ở [data/tests/](data/tests/)); danh sách mẫu ở
 [data/baseline/danh_sach_mau_eval.csv](data/baseline/danh_sach_mau_eval.csv), hình tổng quan ở
 [artifacts/figures/fig_dataset_overview.png](artifacts/figures/fig_dataset_overview.png).

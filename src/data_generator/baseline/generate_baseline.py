@@ -9,7 +9,7 @@ Chạy (từ gốc repo):
     split=train → data/train/...  (tập riêng chỉ để dò ngưỡng T0, KHÔNG dùng để chấm)
 
     <sample_id>.csv : tín hiệu, 3 cột t_s, I, Q (100 000 dòng = 1 s ở fs = 100 kHz)
-    <sample_id>.json: metadata (fs, SNR, góc, stft_params, tensor_file → file .csv)
+    <sample_id>.json: metadata (fs, SNR, góc, stft_params, tensor_file → file .csv) — tùy chọn với thuật toán
     danh_sach_mau_<split>.csv: bảng tóm tắt mọi mẫu (nhãn, SNR, vận tốc, f_rot, ...)
 
 Mô hình tín hiệu (radar CW, 1 kênh I/Q phức, băng gốc):

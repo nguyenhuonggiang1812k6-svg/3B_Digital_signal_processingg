@@ -22,7 +22,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from common.cuas_common import REPO_ROOT, load_json, save_json, validate_sample  # noqa: E402
+from common.cuas_common import REPO_ROOT, list_signal_csvs, load_json, load_sample, save_json  # noqa: E402
 from algorithm.cuas_detector import detect  # noqa: E402
 
 
@@ -55,14 +55,14 @@ def main(argv=None):
 
     bws, ys, snrs = [], [], []
     df = None
-    for m in sorted(Path(a.train_dir).glob("STR_*.json")):
-        if m.name.endswith("_gt.json"):
-            continue
-        meta, x = validate_sample(m, Path(a.train_dir) / f"{m.stem}_gt.json")
-        gt = load_json(Path(a.train_dir) / f"{m.stem}_gt.json")
+    for m in list_signal_csvs(a.train_dir):
+        gt_path = Path(a.train_dir) / f"{m.stem}_gt.json"
+        meta, x = load_sample(m, gt_path)
+        gt = load_json(gt_path)
         df = meta["fs"] / cfg["stft"]["nfft"]          # bước bin Doppler = 390.6 Hz
         r = detect(x, meta["fs"], cfg_cal)
-        bws.append(r["bandwidth_hz"]); ys.append(gt["class"] == "uav"); snrs.append(meta["snr_db"])
+        bws.append(r["bandwidth_hz"]); ys.append(gt["class"] == "uav")
+        snrs.append(np.nan if meta.get("snr_db") is None else meta["snr_db"])
     bw, y = np.array(bws), np.array(ys)
     T0, acc = best_threshold(bw, y, df)
     cfg["detector"]["T0_hz"] = round(T0, 1)

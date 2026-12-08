@@ -4,7 +4,7 @@
   "confidence_score": 0.9755,
   "estimated_doppler_shift_hz": 189.97,
   "estimated_rotor_freq_hz": null,
-  "processing_time_ms": 55.52,
+  "processing_time_ms": 37.24,
   "micro_doppler_bandwidth_hz": 2343.7,
   "threshold_T0_hz": 3710.9
 }

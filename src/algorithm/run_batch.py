@@ -1,9 +1,11 @@
 """
-run_batch.py — Chạy run_detection cho mọi metadata trong 1 thư mục.
+run_batch.py — Chạy run_detection cho mọi file tín hiệu .csv trong 1 thư mục.
 
     python src/algorithm/run_batch.py --data-dir data/baseline --config configs/stft_hanning_128.json \
                                       --out-dir artifacts/predictions
 
+Mỗi file .csv (3 cột t_s, I, Q) là 1 mẫu; file .json cùng tên nếu có thì dùng thêm để kiểm tra.
+Muốn chạy mẫu của nhóm khác: chép các file .csv của họ vào 1 thư mục rồi --data-dir <thư mục đó>.
 Mẫu lỗi (mismatch_id, invalid_tensor_shape, ...) được ghi vào <out-dir>/errors.log và bỏ qua.
 """
 from __future__ import annotations
@@ -13,7 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from common.cuas_common import BaselineError, REPO_ROOT, check_stft_params, load_json  # noqa: E402
+from common.cuas_common import BaselineError, REPO_ROOT, check_stft_params, list_signal_csvs, load_json  # noqa: E402
 from algorithm.run_detection import run_one  # noqa: E402
 
 
@@ -27,7 +29,7 @@ def main(argv=None):
     check_stft_params(cfg["stft"])
     out_dir = Path(a.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    metas = sorted(p for p in Path(a.data_dir).glob("STR_*.json") if not p.name.endswith("_gt.json"))
+    metas = list_signal_csvs(a.data_dir)
     errs = []
     for m in metas:
         try:

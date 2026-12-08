@@ -6,7 +6,9 @@ sample_id STR_20261208_001…020 (20 mẫu: 10 uav + 10 bird, thứ tự trộn 
 | File | Nội dung |
 |---|---|
 | `<sample_id>.csv` | tín hiệu I/Q, 3 cột `t_s, I, Q`, 100 000 dòng (1 s ở fs = 100 kHz), ≈ 3.2 MB |
-| `<sample_id>.json` | metadata: fs, SNR, góc, stft_params, `tensor_file` trỏ tới file .csv |
+| `<sample_id>.json` | metadata (**tùy chọn**): fs, SNR, góc, stft_params, `tensor_file` trỏ tới file .csv |
+
+Thuật toán nhận thẳng file `.csv` (`--input data/baseline/STR_20261208_001.csv`); file `.json` có thì dùng để kiểm tra thêm.
 
 Nhãn thật nằm ở `data/tests/<sample_id>_gt.json`.
 
