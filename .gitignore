@@ -25,3 +25,9 @@ tmp/
 temp/
 *.tmp
 
+
+# Dữ liệu sinh ra (tái lập bằng seed, ~77 MB mỗi tập) — không commit
+data/baseline/STR_*
+data/baseline/manifest_*.json
+data/tests/STR_*
+data/train/

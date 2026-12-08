@@ -2,7 +2,7 @@
 
 - Team ID: 3B
 - Topic: C-UAS
-- Current interface version:
+- Current interface version: v1.0 (Baseline chung 3 nhóm, 2026-11-25)
 - Contact person:
 
 ## Members

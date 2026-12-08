@@ -1,8 +1,12 @@
 # Data generator
 
-Place the baseline and advanced data-generator source code here.
+| Thư mục | Nội dung |
+|---|---|
+| `baseline/generate_baseline.py` | Sinh I/Q radar CW cho UAV 4 rotor và chim theo Baseline v1.0 (cấu hình `configs/baseline_generator.json`) |
+| `advanced/` | **Trống** — Baseline chưa định nghĩa mô hình advanced |
 
-- `baseline/`: data following the common model defined in Phase 1.
-- `advanced/`: extensions designed by the team.
-
-Each generator must have a configuration, a reproducible seed, and run instructions.
+```bash
+python src/data_generator/baseline/generate_baseline.py --split eval   # seed 2026, STR_..._001–020
+python src/data_generator/baseline/generate_baseline.py --split train  # seed 1125, STR_..._501–600
+```
+Mô hình và bảng tham số (cái nào từ Baseline, cái nào là giả định tạm): xem `docs/data-model.md`.

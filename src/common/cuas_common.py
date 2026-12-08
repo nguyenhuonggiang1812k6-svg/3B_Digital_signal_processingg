@@ -1,0 +1,177 @@
+"""
+cuas_common.py — Thư viện dùng chung cho generator / algorithm / evaluator.
+
+Mọi quy ước ở đây bám theo Baseline v1.0 (Baseline.xlsx, 3 nhóm thống nhất):
+  - STFT: Hann, nperseg=128, noverlap=96 (75 %), hop=32, nfft=256
+  - Gói dữ liệu: data/baseline/<sample_id>.npy + data/baseline/<sample_id>.json
+                 data/tests/<sample_id>_gt.json
+  - Mã lỗi validator: mismatch_id, invalid_tensor_shape, corrupted_data_nan,
+                      out_of_range_parameter
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+from pathlib import Path
+
+import numpy as np
+from scipy import signal
+
+C0 = 299_792_458.0  # tốc độ ánh sáng [m/s]
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+# ---- Thông số STFT chốt trong Baseline (dùng để kiểm tra cấu hình) ----------
+BASELINE_STFT = {
+    "window": "Hanning",
+    "nperseg": 128,
+    "noverlap": 96,
+    "nfft": 256,
+    "hop_size": 32,
+}
+SCHEMA_VERSION = "v1.0"
+CLASSES = ("uav", "bird", "clutter")
+SAMPLE_ID_RE = re.compile(r"^STR_\d{8}_\d{3}$")
+
+# Dải hợp lệ của evaluator (sheet Evaluator_Metrics, điều kiện 4)
+SNR_VALID_RANGE_DB = (-10.0, 30.0)
+
+
+class BaselineError(Exception):
+    """Lỗi có mã chuẩn theo Baseline (code = mismatch_id, ...)."""
+
+    def __init__(self, code: str, msg: str):
+        super().__init__(f"[{code}] {msg}")
+        self.code = code
+
+
+# ---------------------------------------------------------------------------
+# JSON helpers
+# ---------------------------------------------------------------------------
+def load_json(path) -> dict:
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_json(obj, path) -> None:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(obj, f, indent=2, ensure_ascii=False)
+
+
+def resolve_path(p, base: Path | None = None) -> Path:
+    """tensor_file trong metadata là đường dẫn tương đối so với gốc repo."""
+    p = Path(p)
+    if p.is_absolute():
+        return p
+    cand = (base or REPO_ROOT) / p
+    return cand if cand.exists() or base is None else REPO_ROOT / p
+
+
+# ---------------------------------------------------------------------------
+# STFT theo Baseline
+# ---------------------------------------------------------------------------
+def check_stft_params(stft_cfg: dict) -> None:
+    """Báo out_of_range_parameter nếu thông số STFT khác cấu hình chốt."""
+    win = str(stft_cfg.get("window", "")).lower()
+    if win not in ("hanning", "hann"):
+        raise BaselineError("out_of_range_parameter", f"window={stft_cfg.get('window')} != Hanning")
+    for k in ("nperseg", "noverlap", "nfft", "hop_size"):
+        if int(stft_cfg.get(k, -1)) != BASELINE_STFT[k]:
+            raise BaselineError("out_of_range_parameter", f"{k}={stft_cfg.get(k)} != {BASELINE_STFT[k]}")
+
+
+def baseline_stft(x: np.ndarray, fs: float, stft_cfg: dict | None = None):
+    """
+    STFT hai phía (complex I/Q) theo Baseline.
+
+    Trả về
+      f   : trục Doppler [Hz], đã fftshift, dài nfft = 256, từ -fs/2 đến fs/2
+      t   : tâm mỗi khung [s], bước hop/fs = 0.32 ms
+      S   : ma trận phức [freq_bins, time_steps]
+    """
+    cfg = dict(BASELINE_STFT)
+    if stft_cfg:
+        cfg.update({k: stft_cfg[k] for k in ("nperseg", "noverlap", "nfft") if k in stft_cfg})
+    f, t, S = signal.stft(
+        x,
+        fs=fs,
+        window="hann",          # Hanning (periodic Hann của scipy)
+        nperseg=cfg["nperseg"],
+        noverlap=cfg["noverlap"],
+        nfft=cfg["nfft"],
+        return_onesided=False,  # tín hiệu phức → cần cả Doppler âm và dương
+        boundary=None,
+        padded=False,
+        detrend=False,
+        scaling="spectrum",
+    )
+    f = np.fft.fftshift(f)
+    S = np.fft.fftshift(S, axes=0)
+    return f, t, S
+
+
+def to_db(p, floor=1e-20):
+    return 10.0 * np.log10(np.maximum(p, floor))
+
+
+# ---------------------------------------------------------------------------
+# Validator — 4 điều kiện hợp lệ của Evaluator_Metrics
+# ---------------------------------------------------------------------------
+def validate_sample(meta_path, gt_path=None, check_tensor=True):
+    """
+    Kiểm tra 1 mẫu. Trả về (meta, x) nếu hợp lệ, ném BaselineError nếu không.
+      1. Khớp khóa định danh  → mismatch_id
+      2. Khớp cấu trúc mảng   → invalid_tensor_shape
+      3. Lỗi khuyết số        → corrupted_data_nan
+      4. Dải tham số hợp lệ   → out_of_range_parameter
+    """
+    meta_path = Path(meta_path)
+    if not meta_path.exists():
+        raise FileNotFoundError(meta_path)
+    meta = load_json(meta_path)
+
+    sid = meta.get("sample_id", "")
+    # --- 1. sample_id ---------------------------------------------------
+    if not SAMPLE_ID_RE.match(str(sid)):
+        raise BaselineError("mismatch_id", f"sample_id '{sid}' sai định dạng STR_YYYYMMDD_XXX")
+    if meta_path.stem != sid:
+        raise BaselineError("mismatch_id", f"tên file metadata '{meta_path.stem}' != sample_id '{sid}'")
+    tensor_path = resolve_path(meta.get("tensor_file", ""))
+    if tensor_path.stem != sid:
+        raise BaselineError("mismatch_id", f"tensor_file '{tensor_path.name}' != sample_id '{sid}'")
+    if gt_path is not None:
+        gt_path = Path(gt_path)
+        if not gt_path.exists():
+            raise BaselineError("mismatch_id", f"thiếu ground truth {gt_path}")
+        gt = load_json(gt_path)
+        if gt.get("sample_id") != sid or gt_path.name != f"{sid}_gt.json":
+            raise BaselineError("mismatch_id", f"ground truth '{gt_path.name}' không khớp '{sid}'")
+
+    # --- 4. dải tham số ---------------------------------------------------
+    fs = meta.get("fs")
+    if not isinstance(fs, (int, float)) or not fs > 0:
+        raise BaselineError("out_of_range_parameter", f"fs={fs} phải > 0")
+    snr = meta.get("snr_db")
+    if snr is None or not (SNR_VALID_RANGE_DB[0] <= float(snr) <= SNR_VALID_RANGE_DB[1]):
+        raise BaselineError("out_of_range_parameter", f"snr_db={snr} ngoài [-10, 30] dB")
+    check_stft_params(meta.get("stft_params", {}))
+
+    x = None
+    if check_tensor:
+        if not tensor_path.exists():
+            raise FileNotFoundError(tensor_path)
+        x = np.load(tensor_path, allow_pickle=False)
+        # --- 2. shape + dtype ---------------------------------------------
+        if list(x.shape) != list(meta.get("tensor_shape", [])):
+            raise BaselineError("invalid_tensor_shape",
+                                f"shape thực {list(x.shape)} != khai báo {meta.get('tensor_shape')}")
+        if str(x.dtype) != str(meta.get("dtype")):
+            raise BaselineError("invalid_tensor_shape",
+                                f"dtype thực {x.dtype} != khai báo {meta.get('dtype')}")
+        # --- 3. NaN / Inf ---------------------------------------------------
+        if not np.all(np.isfinite(x)):
+            raise BaselineError("corrupted_data_nan", "tensor chứa NaN/Inf")
+    return meta, x
