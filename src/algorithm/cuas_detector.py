@@ -8,7 +8,7 @@ Quy trình (đúng sheet Tong_Quan của Baseline):
              ─► [3] STFT(y) → phổ trung bình theo thời gian P̄(f)
              ─► [4] Bandwidth B = f_max − f_min của các bin có P̄(f) > sàn nhiễu + k dB
              ─► [5] B > T0 → 'uav' ,  B ≤ T0 → 'bird'
-             ─► [6] (nếu uav) f_rotor từ chu kỳ chớp (blade flash) của năng lượng ngoài |f|>guard
+             ─► [6] (nếu uav) f_rotor từ chu kỳ dao động năng lượng ngoài |f|>guard
 
 Bước [2] là "MicroDoppler": dịch phổ để thân về 0 Hz rồi khử thành phần thân bằng
 high-pass, phần còn lại chỉ là dao động của cánh quạt/cánh chim quanh thân.
@@ -59,10 +59,11 @@ def micro_doppler_bandwidth(f, P_mean, k_db):
 
 
 def estimate_rotor_freq(Sy, t, f, det):
-    """[6] Tần số quay từ chu kỳ blade flash.
+    """[6] Tần số quay từ chu kỳ dao động của năng lượng micro-Doppler.
 
-    e(t) = Σ_{|f|>guard} |S(f,t)|²  là chuỗi xung chớp. Với N_b cánh (chẵn) tốc độ chớp
-    = N_b·f_rot; N_b lẻ → 2·N_b·f_rot. Dùng harmonic sum để tránh bắt nhầm hài.
+    e(t) = Σ_{|f|>guard} |S(f,t)|². Doppler mũi lá f(t) = F·sin(2π f_rot t + φ) quét ra ngoài
+    dải |f| > guard 2 lần mỗi vòng, nên với N_b lá (chẵn) e(t) dao động ở N_b·f_rot;
+    N_b lẻ → 2·N_b·f_rot. Dùng harmonic sum để tránh bắt nhầm hài.
     """
     guard = det["rotor_band_guard_hz"]
     band = np.abs(f) > guard
@@ -80,8 +81,8 @@ def estimate_rotor_freq(Sy, t, f, det):
     for mh in (1, 2, 3):
         score[cand] += np.interp(mh * fe[cand], fe, E, right=0.0)
     flash = float(fe[cand][np.argmax(score[cand])])
-    # Lưu ý: 4 rotor cùng tốc độ nhưng lệch pha → chuỗi chớp có thể đan xen làm hài
-    # cơ bản 2·f_rot bị triệt tiêu, khi đó ước lượng nhảy lên 2× (xem docs/data-model.md).
+    # Lưu ý: 4 rotor cùng tốc độ nhưng lệch pha → dao động của các rotor có thể đan xen làm
+    # hài cơ bản 2·f_rot bị triệt tiêu, khi đó ước lượng nhảy lên 2× (xem docs/data-model.md).
     nb = int(det["n_blades_per_rotor"])
     rot = flash / nb if nb % 2 == 0 else flash / (2 * nb)
     return rot, flash

@@ -30,15 +30,15 @@
 ```bash
 python src/evaluator/evaluate.py
 ```
-Kết quả mẫu (tập eval 100 mẫu = 50 uav + 50 bird, seed 2026, T0 = 2539 Hz):
+Kết quả mẫu (tập eval 100 mẫu = 50 uav + 50 bird, seed 2026, drone 9 điểm, T0 = 3711 Hz):
 
 | Metric | Giá trị |
 |---|---|
-| Accuracy | 86 % (86/100) |
-| UAV: P / R / F1 | 1.00 / 0.72 / 0.84 |
-| Bird: P / R / F1 | 0.78 / 1.00 / 0.88 |
-| CM (hàng = thật uav/bird, cột = dự đoán uav/bird) | [[36, 14], [0, 50]] |
-| MAE / RMSE f_rot (36 UAV) | 7.0 / 24.4 Hz (33/36 sai < 0.1 Hz; 3 mẫu nhảy 2×) |
-| Time_avg | ≈ 50 ms/mẫu |
+| Accuracy | 100 % (100/100) |
+| UAV: P / R / F1 | 1.00 / 1.00 / 1.00 |
+| Bird: P / R / F1 | 1.00 / 1.00 / 1.00 |
+| CM (hàng = thật uav/bird, cột = dự đoán uav/bird) | [[50, 0], [0, 50]] |
+| MAE / RMSE f_rot (50 UAV) | 10.0 / 31.7 Hz (45/50 sai < 0.1 Hz; 5 mẫu nhảy 2×) |
+| Time_avg | ≈ 55 ms/mẫu |
 
-14 UAV bị nhận nhầm là chim đều có SNR ≤ 2.2 dB; từ SNR ≥ 5 dB đúng 100 %. Xem `artifacts/evaluation/`.
+Đúng 100 % trên toàn dải SNR −5…20 dB. Xem `artifacts/evaluation/`.

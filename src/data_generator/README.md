@@ -2,7 +2,7 @@
 
 | Thư mục | Nội dung |
 |---|---|
-| `baseline/generate_baseline.py` | Sinh I/Q radar CW cho UAV 4 rotor và chim theo Baseline v1.0 (cấu hình `configs/baseline_generator.json`) |
+| `baseline/generate_baseline.py` | Sinh I/Q radar CW cho UAV 4 rotor (9 điểm: thân + 8 mũi lá) và chim (5/7/9 điểm) theo Baseline v1.0 (cấu hình `configs/baseline_generator.json`) |
 | `advanced/` | **Trống** — Baseline chưa định nghĩa mô hình advanced |
 
 ```bash

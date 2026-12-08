@@ -15,7 +15,8 @@ Mô hình tín hiệu (radar CW, 1 kênh I/Q phức, băng gốc):
     R_k(t) = |p_k(t)|  khoảng cách từ radar (gốc tọa độ) đến điểm tán xạ thứ k.
     Doppler tức thời của điểm k:  f_k(t) = -(2/λ) dR_k/dt   (tiến lại gần → f > 0)
 
-  UAV  : 1 điểm thân (a=1) + 4 rotor × N_b cánh × M điểm/cánh, bay thẳng đều.
+  UAV  : 1 điểm thân (a=1) + 4 rotor × N_b lá × M điểm/lá, bay thẳng đều.
+         Đang dùng N_b = 2, M = 1 (điểm ở mũi lá) → 9 điểm (Baseline: 5–9 điểm phản xạ).
   Chim : 1 điểm thân (a=1) + 2 cánh × K điểm/cánh, vỗ cánh θ(t)=A·sin(2π f_flap t+φ0),
          tổng số điểm 1+2K ∈ {5, 7, 9}  (Baseline: 5–9 điểm phản xạ).
   Clutter = 0 (Baseline) → không sinh lớp 'clutter'.
@@ -94,7 +95,7 @@ def simulate_uav(t, geo, cfg_d, rng, lam):
     s_ax = np.array([-h[1], h[0], 0.0])                            # trục ngang vuông góc h
     z = np.array([0.0, 0.0, 1.0])
     pts, amps = [body[None]], [1.0]
-    r = np.linspace(L / M, L, M)                                   # điểm dọc cánh (gốc → mũi)
+    r = np.linspace(L / M, L, M)                                   # M điểm dọc lá, điểm cuối ở mũi (M=1 → chỉ mũi lá)
     spin = [+1, -1, +1, -1]                                        # rotor chéo quay ngược chiều
     for i in range(4):                                             # cấu hình X
         ang = np.pi / 4 + i * np.pi / 2
@@ -185,6 +186,10 @@ def generate(cfg, split, out_root: Path, start_index: int):
         else:
             s, tr = simulate_bird(t, geo, base["bird"], supp["bird"], rng, lam)
             motion = base["bird"]["motion_state"]
+        if cls == "uav":                                    # kiểm tra số điểm phản xạ theo Baseline (dòng 32)
+            lo, hi = base["drone"]["num_scatter_points_range"]
+            if not lo <= tr["n_scatter_points"] <= hi:
+                raise ValueError(f"drone có {tr['n_scatter_points']} điểm, ngoài [{lo}, {hi}] của Baseline")
         snr_db = float(rng.uniform(*base["snr_db_range"]))
         x = add_awgn(s, snr_db, rng).astype(np.complex64)[None, :]     # [channels=1, time]
 

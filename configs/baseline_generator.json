@@ -15,7 +15,12 @@
     "drone": {
       "num_rotors": 4,
       "motion_state": "forward_flight",
-      "motion_note": "Bay thẳng đều (vận tốc không đổi)"
+      "motion_note": "Bay thẳng đều (vận tốc không đổi)",
+      "num_scatter_points_range": [
+        5,
+        9
+      ],
+      "scatter_points_note": "Dòng 32 Baseline (5–9 điểm phản xạ) áp dụng cho cả drone: thân + 4 rotor × 2 lá × 1 điểm ở mũi lá = 9 điểm (Kyrie chốt 2026-12-08)."
     },
     "bird": {
       "num_wings": 2,
@@ -65,7 +70,7 @@
       "n_blades_per_rotor": 2,
       "blade_length_m": 0.12,
       "arm_length_m": 0.16,
-      "points_per_blade": 12,
+      "points_per_blade": 1,
       "blade_amp_rel_body": 0.25
     },
     "bird": {

@@ -13,7 +13,7 @@
     "body_highpass_hz": 50.0,
     "highpass_order": 4,
     "bw_threshold_db": 3.0,
-    "T0_hz": 2539.1,
+    "T0_hz": 3710.9,
     "confidence_scale_hz": null,
     "rotor_search_hz": [
       20.0,
