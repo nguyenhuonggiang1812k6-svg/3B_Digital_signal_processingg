@@ -31,7 +31,7 @@ SNR định nghĩa trên toàn băng fs: `SNR = mean|s|² / σ²`.
 | Biến (code) | Ý nghĩa | Đơn vị | Giá trị | Vị trí trong code |
 |---|---|---|---|---|
 | `radar_type` | loại radar | – | CW | `configs/baseline_generator.json › from_baseline` |
-| `fc_hz` | tần số sóng mang | Hz | 5.8e9 (Baseline có cả 13 GHz; Kyrie chọn 5.8) | như trên; dùng ở `generate()` → `lam = C0/fc` |
+| `fc_hz` | tần số sóng mang | Hz | 5.8e9 (Baseline có cả 13 GHz; nhóm 3B chọn 5.8) | như trên; dùng ở `generate()` → `lam = C0/fc` |
 | `fs_hz` | tần số lấy mẫu | Hz | 100 000 | như trên; `t = arange(N)/fs` |
 | `window` | cửa sổ STFT | – | Hanning | `configs/stft_hanning_128.json`, `baseline_stft()` |
 | `nperseg` | độ dài cửa sổ | mẫu | 128 (1.28 ms) | như trên |
@@ -45,7 +45,7 @@ SNR định nghĩa trên toàn băng fs: `SNR = mean|s|² / σ²`.
 | `flap_amplitude_deg_range` | biên độ vỗ | độ | 15–45 | `simulate_bird()` |
 | `num_scatter_points_range` | số điểm phản xạ (dòng 32, áp dụng cho cả chim và drone) | điểm | 5–9. Chim: 5/7/9 (đối xứng 2 cánh); drone: 9 (thân + 8 mũi lá) | `simulate_bird()`, kiểm tra drone ở `generate()` |
 | `noise` | nhiễu | – | Gauss phức | `add_awgn()` |
-| `clutter_level` | clutter | – | 0 (không có) | – |
+| `clutter_level` | clutter | – | 0 (không có) → metadata ghi `"none"` (Baseline liệt kê low/medium/high nhưng chốt clutter = 0) | `generate()` |
 | `snr_db_range` | SNR | dB | U[-5, 20] (Baseline: mỗi nhóm tự chọn trong khoảng này) | `generate()` |
 | Quy tắc phân loại | B > T0 → uav, ngược lại bird | Hz | T0 dò trên tập train (hiện 3710.9 Hz) | `calibrate_threshold.py` → `configs/stft_hanning_128.json`, dùng ở `cuas_detector.detect()` |
 
@@ -75,7 +75,7 @@ Chưa định nghĩa: dữ liệu advanced (`src/data_generator/advanced/` để
 
 ## 3. Nhận xét vật lý cần 3 nhóm lưu ý
 
-1. **fc mâu thuẫn**: dòng 21 ghi 5.8 GHz, dòng 25 ghi 13 GHz. Code dùng 5.8 GHz theo lựa chọn của Kyrie.
+1. **fc mâu thuẫn**: dòng 21 ghi 5.8 GHz, dòng 25 ghi 13 GHz. Code dùng 5.8 GHz theo lựa chọn của nhóm 3B (2026-12-08).
 2. **STFT không phân giải được micro-Doppler chim.** Với fs = 100 kHz, nperseg = 128:
    độ rộng bin = fs/nfft = 390.6 Hz, độ phân giải thực (mainlobe Hann) ≈ 2·fs/nperseg ≈ 1.56 kHz.
    Micro-Doppler cánh chim ở 5.8 GHz chỉ ≤ ~380 Hz, tức nằm gọn trong mainlobe. Bandwidth đo được

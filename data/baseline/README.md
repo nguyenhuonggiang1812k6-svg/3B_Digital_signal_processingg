@@ -1,6 +1,7 @@
 # Baseline data
 
-Mỗi mẫu gồm 2 file cùng tên, sample_id STR_20261208_001…020 (20 mẫu: 10 uav + 10 bird, thứ tự trộn ngẫu nhiên):
+Bộ dữ liệu đánh giá chính thức, **đã có sẵn trên git**. Mỗi mẫu gồm 2 file cùng tên,
+sample_id STR_20261208_001…020 (20 mẫu: 10 uav + 10 bird, thứ tự trộn ngẫu nhiên):
 
 | File | Nội dung |
 |---|---|
@@ -10,7 +11,8 @@ Mỗi mẫu gồm 2 file cùng tên, sample_id STR_20261208_001…020 (20 mẫu:
 Nhãn thật nằm ở `data/tests/<sample_id>_gt.json`.
 
 [`danh_sach_mau_eval.csv`](danh_sach_mau_eval.csv) là bảng tóm tắt cả 20 mẫu (nhãn, SNR, vận tốc, f_rot, ...),
-mở bằng Excel. Hình tổng quan: `artifacts/figures/fig_dataset_overview.png`.
+mở bằng Excel; `manifest_eval.json` là bản JSON của bảng này (kèm seed, fc, fs).
+Hình tổng quan: [`artifacts/figures/fig_dataset_overview.png`](../../artifacts/figures/fig_dataset_overview.png).
 
-File tín hiệu không commit (20 mẫu ≈ 64 MB). Tạo lại: `python src/data_generator/baseline/generate_baseline.py --split eval`
-(seed 2026, tái lập hoàn toàn, khoảng 20 s).
+Dung lượng ≈ 64 MB (≈ 3.2 MB/mẫu). Sinh lại (ra đúng các file này, khoảng 5 s):
+`python src/data_generator/baseline/generate_baseline.py --split eval` (seed 2026).

@@ -3,6 +3,7 @@
 | Đường dẫn | Sinh bởi |
 |---|---|
 | `predictions/<sample_id>.json` | `src/algorithm/run_batch.py` |
+| `predictions/errors.log`, `evaluation/evaluator.log` | mẫu bị loại kèm mã lỗi Baseline (file trống = không có lỗi) |
 | `evaluation/results.csv` | `src/evaluator/evaluate.py` — 3 cột filename (file .csv của mẫu), label_goc, label_du_doan |
 | `evaluation/metrics.json`, `confusion_matrix.png`, `accuracy_vs_snr.png` | `src/evaluator/evaluate.py` |
 | `figures/fig_T0_calibration.png` | `src/algorithm/calibrate_threshold.py` |

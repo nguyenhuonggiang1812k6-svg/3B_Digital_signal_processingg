@@ -14,8 +14,11 @@ python src/data_generator/baseline/generate_baseline.py --split train   # data/t
 python src/evaluator/validate_dataset.py                                # kiểm tra 4 điều kiện hợp lệ
 python src/data_generator/baseline/plot_dataset_overview.py             # hình tổng quan 20 mẫu
 ```
-Mỗi mẫu là 1 file CSV (3 cột t_s, I, Q) + 1 file JSON metadata. Dữ liệu tái lập 100 % nhờ seed
-(không commit: ≈ 3.2 MB/mẫu → tập eval 20 mẫu ≈ 64 MB, tập train 100 mẫu ≈ 320 MB); bảng tóm tắt `data/baseline/danh_sach_mau_eval.csv` có commit.
+Mỗi mẫu là 1 file CSV (3 cột t_s, I, Q) + 1 file JSON metadata (≈ 3.2 MB/mẫu). Tập đánh giá 20 mẫu
+(`data/baseline` + `data/tests`, ≈ 64 MB) đã commit sẵn; tập train 100 mẫu (≈ 320 MB) không commit, tạo lại
+bằng lệnh trên. Cả 2 tập tái lập đúng từng byte nhờ seed (eval 2026, train 1125).
+
+Đã chạy thử với Python 3.13, numpy 2.5, scipy 1.18, matplotlib 3.11 (`./run_all.sh` ≈ 1 phút).
 
 ## Running the algorithm
 

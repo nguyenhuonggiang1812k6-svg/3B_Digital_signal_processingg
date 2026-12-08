@@ -12,7 +12,6 @@ Mọi quy ước ở đây bám theo Baseline v1.0 (Baseline.xlsx, 3 nhóm thố
 from __future__ import annotations
 
 import json
-import os
 import re
 from pathlib import Path
 
@@ -62,26 +61,21 @@ def save_json(obj, path) -> None:
         json.dump(obj, f, indent=2, ensure_ascii=False)
 
 
-def resolve_path(p, base: Path | None = None) -> Path:
-    """tensor_file trong metadata là đường dẫn tương đối so với gốc repo."""
-    p = Path(p)
-    if p.is_absolute():
-        return p
-    cand = (base or REPO_ROOT) / p
-    return cand if cand.exists() or base is None else REPO_ROOT / p
-
-
 def resolve_tensor_path(meta_path: Path, tensor_file) -> Path:
     """
-    Tìm file tín hiệu của 1 mẫu. Ưu tiên file CÙNG THƯ MỤC với metadata .json
-    (vd data/challenge/Team-xx/STR_..._001.csv) để không mở nhầm file trùng tên
-    của repo mình; nếu không có mới dùng đường dẫn tính từ gốc repo.
+    Tìm file tín hiệu của 1 mẫu, CHỈ quanh file metadata .json:
+      1. tensor_file là đường dẫn tuyệt đối          → dùng luôn
+      2. <thư mục .json>/<tensor_file>  nếu tồn tại   (đường dẫn tương đối tính từ thư mục .json)
+      3. <thư mục .json>/<tên file của tensor_file>   (trường hợp bình thường: .csv nằm cạnh .json)
+    Không dò sang thư mục khác của repo: thiếu file thì báo thiếu file (exit 2), tránh lặng lẽ
+    đọc nhầm file trùng tên của nhóm mình khi chạy dữ liệu của nhóm khác.
     """
     tensor_file = Path(str(tensor_file))
-    sibling = Path(meta_path).parent / tensor_file.name
-    if sibling.exists():
-        return sibling
-    return resolve_path(tensor_file)
+    if tensor_file.is_absolute():
+        return tensor_file
+    folder = Path(meta_path).parent
+    rel = folder / tensor_file
+    return rel if rel.exists() else folder / tensor_file.name
 
 
 # ---------------------------------------------------------------------------
@@ -102,9 +96,9 @@ def load_tensor_csv(path, fs: float | None = None) -> np.ndarray:
     """
     Đọc CSV (t_s, I, Q) → tensor complex64 shape [1, N].
     Lỗi định dạng được đổi sang mã lỗi Baseline:
-      không phải .csv / sai cột        → invalid_tensor_shape
-      ô trống, chữ, NaN, Inf           → corrupted_data_nan
-      bước thời gian không khớp fs     → out_of_range_parameter
+      không phải .csv, sai dòng tiêu đề, cả file ≠ 3 cột   → invalid_tensor_shape
+      một dòng thiếu/thừa ô, ô trống, chữ, NaN, Inf       → corrupted_data_nan
+      t_s không tăng, bước thời gian không khớp fs (±1 %) → out_of_range_parameter
     """
     path = Path(path)
     if path.suffix.lower() != ".csv":
@@ -123,7 +117,12 @@ def load_tensor_csv(path, fs: float | None = None) -> np.ndarray:
     if not np.all(np.isfinite(d)):
         raise BaselineError("corrupted_data_nan", "CSV chứa NaN/Inf")
     if fs is not None:
-        fs_csv = 1.0 / np.median(np.diff(d[:, 0]))
+        # fs ước lượng từ cả bản ghi (N-1 bước / tổng thời gian): không bị ảnh hưởng bởi việc
+        # t_s chỉ ghi 6 chữ số thập phân (quan trọng khi fs không chia hết 1 MHz, vd 44.1 kHz)
+        span = d[-1, 0] - d[0, 0]
+        if not span > 0:
+            raise BaselineError("out_of_range_parameter", "cột t_s không tăng theo thời gian")
+        fs_csv = (d.shape[0] - 1) / span
         if abs(fs_csv - fs) > 0.01 * fs:
             raise BaselineError("out_of_range_parameter",
                                 f"bước thời gian trong CSV ứng với fs = {fs_csv:.0f} Hz, metadata ghi {fs:.0f} Hz")

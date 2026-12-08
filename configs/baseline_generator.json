@@ -4,7 +4,7 @@
   "from_baseline": {
     "radar_type": "CW",
     "fc_hz": 5800000000.0,
-    "fc_note": "Baseline ghi 2 giá trị (dòng 21 = 5.8 GHz, dòng 25 = 13 GHz). Kyrie chốt 5.8 GHz ngày 2026-12-08.",
+    "fc_note": "Baseline ghi 2 giá trị (dòng 21 = 5.8 GHz, dòng 25 = 13 GHz). Nhóm 3B chốt 5.8 GHz ngày 2026-12-08.",
     "fs_hz": 100000.0,
     "noise": "gaussian",
     "clutter_level": "none (Cluster = 0)",
@@ -20,7 +20,7 @@
         5,
         9
       ],
-      "scatter_points_note": "Dòng 32 Baseline (5–9 điểm phản xạ) áp dụng cho cả drone: thân + 4 rotor × 2 lá × 1 điểm ở mũi lá = 9 điểm (Kyrie chốt 2026-12-08)."
+      "scatter_points_note": "Dòng 32 Baseline (5–9 điểm phản xạ) áp dụng cho cả drone: thân + 4 rotor × 2 lá × 1 điểm ở mũi lá = 9 điểm (nhóm 3B chốt 2026-12-08)."
     },
     "bird": {
       "num_wings": 2,

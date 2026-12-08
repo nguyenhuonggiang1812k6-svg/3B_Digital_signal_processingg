@@ -1,0 +1,29 @@
+{
+  "sample_id": "STR_20261208_017",
+  "version": "v1.0",
+  "timestamp": 1765152017.0,
+  "fs": 100000.0,
+  "stft_params": {
+    "window": "Hanning",
+    "nperseg": 128,
+    "noverlap": 96,
+    "nfft": 256,
+    "hop_size": 32
+  },
+  "tensor_file": "data/baseline/STR_20261208_017.csv",
+  "tensor_shape": [
+    1,
+    100000
+  ],
+  "dtype": "complex64",
+  "tensor_format": "csv: 3 cột t_s, I, Q → đọc thành complex64 [1, N] = I + jQ",
+  "scale": "linear",
+  "radar_type": "CW",
+  "range": 340.53,
+  "azimuth": 54.34,
+  "elevation": 22.46,
+  "radial_velocity": 12.54,
+  "snr_db": -3.04,
+  "clutter_level": "none",
+  "fc": 5.8
+}

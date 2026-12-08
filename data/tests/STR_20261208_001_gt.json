@@ -1,0 +1,13 @@
+{
+  "sample_id": "STR_20261208_001",
+  "class": "bird",
+  "num_rotors": null,
+  "rotor_freq": null,
+  "flapping_freq": 5.0,
+  "motion_state": "forward_flight",
+  "radial_velocity": 8.017,
+  "true_body_doppler_hz": 310.2,
+  "n_scatter_points": 7,
+  "flap_amplitude_deg": 21.79,
+  "wing_length_m": 0.329
+}

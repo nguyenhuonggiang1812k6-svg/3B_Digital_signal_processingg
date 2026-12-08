@@ -4,7 +4,7 @@ run_detection.py — CLI chuẩn Baseline v1.0 (sheet Interface_Va_CLI).
     python src/algorithm/run_detection.py --input <input_json> --config <config_json> --output <output_json>
 
   --input  : metadata JSON của mẫu (data/baseline/<sample_id>.json), chứa link tới file tín hiệu .csv
-             (3 cột t_s, I, Q; file .csv phải nằm cùng thư mục với .json hoặc theo đường dẫn từ gốc repo)
+             (3 cột t_s, I, Q; file .csv phải nằm cùng thư mục với file .json)
   --config : cấu hình thuật toán (configs/stft_hanning_128.json)
   --output : JSON kết quả (lưu trong artifacts/)
 

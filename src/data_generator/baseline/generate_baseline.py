@@ -97,7 +97,6 @@ def simulate_uav(t, geo, cfg_d, rng, lam):
     body = geo["p0"][:, None] + geo["vel"][:, None] * t[None, :]   # [3, N]
     h = geo["h"]
     s_ax = np.array([-h[1], h[0], 0.0])                            # trục ngang vuông góc h
-    z = np.array([0.0, 0.0, 1.0])
     pts, amps = [body[None]], [1.0]
     r = np.linspace(L / M, L, M)                                   # M điểm dọc lá, điểm cuối ở mũi (M=1 → chỉ mũi lá)
     spin = [+1, -1, +1, -1]                                        # rotor chéo quay ngược chiều

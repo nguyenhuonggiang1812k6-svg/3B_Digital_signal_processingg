@@ -33,7 +33,7 @@ def main(argv=None):
         try:
             o = run_one(m, cfg, out_dir / f"{m.stem}.json")
             print(f"{o['sample_id']}  {o['predicted_class']:4s}  B={o['micro_doppler_bandwidth_hz']:8.1f} Hz")
-        except (BaselineError, FileNotFoundError) as e:
+        except (BaselineError, FileNotFoundError, KeyError, ValueError) as e:
             errs.append(f"{m.name}: {e}")
             print(f"SKIP {m.name}: {e}", file=sys.stderr)
     (out_dir / "errors.log").write_text("\n".join(errs) + ("\n" if errs else ""), encoding="utf-8")

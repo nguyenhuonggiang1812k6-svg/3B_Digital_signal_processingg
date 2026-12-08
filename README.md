@@ -77,7 +77,7 @@ Fill in the team’s actual commands here:
 # Install the environment
 python -m pip install -r requirements.txt
 
-# Generate baseline data (eval: data/baseline + data/tests, train: data/train)
+# Generate baseline data (eval 20 mẫu đã có sẵn trong data/baseline + data/tests; train: data/train)
 python src/data_generator/baseline/generate_baseline.py --split eval
 python src/data_generator/baseline/generate_baseline.py --split train
 
@@ -94,14 +94,17 @@ python src/algorithm/run_batch.py                    # cả thư mục
 python src/evaluator/evaluate.py                     # → artifacts/evaluation/results.csv, metrics.json
 ```
 
-Hoặc chạy tất cả: `./run_all.sh` (≈ 2 phút).
+Hoặc chạy tất cả: `./run_all.sh` (≈ 1 phút).
 
 ## Baseline v1.0 (3 nhóm thống nhất)
 
 Radar CW, fc = 5.8 GHz, fs = 100 kHz, UAV 4 cánh bay thẳng đều (9 điểm: thân + 8 mũi lá), chim 2 cánh vỗ 5 Hz (15–45°, 5–9 điểm),
 nhiễu Gauss, clutter 0, STFT Hann / nperseg 128 / noverlap 96 / hop 32 / nfft 256.
 Quy trình: STFT → micro-Doppler → bandwidth B → B > T0 ? drone : chim.
-Đầu vào mỗi mẫu: 1 file CSV tín hiệu (3 cột `t_s, I, Q`) + 1 file JSON metadata; danh sách 20 mẫu ở
-[data/baseline/danh_sach_mau_eval.csv](data/baseline/danh_sach_mau_eval.csv), hình tổng quan ở `artifacts/figures/fig_dataset_overview.png`.
+Đầu vào mỗi mẫu: 1 file CSV tín hiệu (3 cột `t_s, I, Q`) + 1 file JSON metadata. Bộ dữ liệu đánh giá 20 mẫu
+(10 drone + 10 chim) có sẵn trong [data/baseline/](data/baseline/) (nhãn thật ở [data/tests/](data/tests/)); danh sách mẫu ở
+[data/baseline/danh_sach_mau_eval.csv](data/baseline/danh_sach_mau_eval.csv), hình tổng quan ở
+[artifacts/figures/fig_dataset_overview.png](artifacts/figures/fig_dataset_overview.png).
+Kết quả hiện tại: đúng 20/20 mẫu (Acc 100 %), T0 = 3710.9 Hz — chi tiết ở [src/evaluator/README.md](src/evaluator/README.md).
 Các tham số Baseline.xlsx chưa ghi (thời lượng, tốc độ rotor, chiều dài lá, ...) đã được 3 nhóm chốt bổ sung ngày 2026-12-08.
 Chi tiết toàn bộ tham số: [docs/data-model.md](docs/data-model.md).

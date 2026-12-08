@@ -4,8 +4,9 @@ calibrate_threshold.py — Tìm ngưỡng T0 cho bandwidth micro-Doppler (bướ
     python src/algorithm/calibrate_threshold.py --train-dir data/train --config configs/stft_hanning_128.json
 
 Cách làm: chạy pipeline (chưa có T0) trên tập TRAIN (seed khác tập đánh giá), lấy B của
-từng mẫu, quét T0 qua mọi điểm giữa 2 giá trị B liên tiếp, chọn T0 cho accuracy lớn nhất
-(nếu hòa → chọn khe hở rộng nhất, tức margin lớn nhất). Ghi T0 vào config và vẽ histogram.
+từng mẫu. B luôn là bội của Δf = fs/nfft = 390.6 Hz, nên quét T0 tại các điểm (k+½)·Δf (giữa 2 mức
+B liên tiếp), chọn T0 cho accuracy lớn nhất (nếu hòa → chọn T0 xa mẫu gần nhất, tức margin lớn nhất).
+Ghi T0 vào config và vẽ histogram.
 Tập đánh giá data/baseline KHÔNG được dùng ở đây (tránh rò rỉ nhãn).
 """
 from __future__ import annotations

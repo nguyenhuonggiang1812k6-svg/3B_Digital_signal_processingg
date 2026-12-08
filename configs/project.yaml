@@ -12,7 +12,7 @@ runtime:
 
 data:
   sampling_rate_hz: 100000
-  carrier_frequency_hz: 5.8e9         # Baseline có 2 giá trị (5.8 / 13 GHz); Kyrie chọn 5.8 GHz
+  carrier_frequency_hz: 5.8e9         # Baseline có 2 giá trị (5.8 / 13 GHz); nhóm 3B chọn 5.8 GHz
   units: "CSV 3 cột t_s [s], I, Q (biên độ tuyến tính, chuẩn hóa) → đọc thành complex64 [1, N]"
   baseline_generator_command: "python src/data_generator/baseline/generate_baseline.py --split eval"
   advanced_generator_command: "TODO (Baseline chưa định nghĩa dữ liệu advanced)"

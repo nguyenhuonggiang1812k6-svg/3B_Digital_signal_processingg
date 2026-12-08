@@ -118,7 +118,7 @@ def main(argv=None):
     # --- Hình: accuracy theo SNR ---------------------------------------------
     s = np.array(snrs); ok = np.array([a_ == b_ for a_, b_ in zip(yt, yp)])
     cls = np.array(yt)
-    edges = np.arange(-5, 25, 5)
+    edges = np.arange(5 * np.floor(s.min() / 5), 5 * np.floor(s.max() / 5) + 10, 5)   # bước 5 dB, phủ hết SNR
     fig, ax = plt.subplots(figsize=(6, 3.8))
     for c, col in (("uav", "tab:red"), ("bird", "tab:green"), (None, "k")):
         acc, ctr = [], []

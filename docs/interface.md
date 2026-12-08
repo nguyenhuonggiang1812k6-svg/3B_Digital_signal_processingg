@@ -12,24 +12,25 @@ Baseline đặt clutter = 0 nên tập dữ liệu không có mẫu clutter.
 | Thành phần | Đường dẫn | Nội dung |
 |---|---|---|
 | Measured | `data/baseline/<sample_id>.csv` | **Chỉ nhận CSV.** 3 cột `t_s, I, Q`, N = fs·duration dòng (100 000 dòng = 1 s). Code đọc thành tensor `complex64` shape `[1, N]` = I + jQ |
-| Metadata | `data/baseline/<sample_id>.json` | sample_id, version, timestamp, fs, stft_params, tensor_file (→ file .csv), tensor_shape `[1, N]`, dtype `complex64`, tensor_format, scale, range, azimuth, elevation, radial_velocity, snr_db, clutter_level, fc (GHz) |
-| Ground truth | `data/tests/<sample_id>_gt.json` | class, num_rotors, rotor_freq, flapping_freq, motion_state, radial_velocity, true_body_doppler_hz |
+| Metadata | `data/baseline/<sample_id>.json` | sample_id, version, timestamp, fs, stft_params, tensor_file (→ file .csv), tensor_shape `[1, N]`, dtype `complex64`, tensor_format, scale (`linear`), radar_type (`CW`), range, azimuth, elevation, radial_velocity, snr_db, clutter_level (`none` vì clutter = 0), fc (GHz) |
+| Ground truth | `data/tests/<sample_id>_gt.json` | class, num_rotors, rotor_freq, flapping_freq, motion_state, radial_velocity, true_body_doppler_hz, n_scatter_points; chim thêm flap_amplitude_deg, wing_length_m |
 
 `sample_id` = `STR_YYYYMMDD_XXX`. Nhãn (class, rotor_freq, ...) chỉ nằm trong file GT để thuật
 toán không đọc được nhãn. `radial_velocity` > 0 nghĩa là **tiến lại gần** radar (Doppler dương).
 
-File CSV tín hiệu (ví dụ 3 dòng đầu):
+File CSV tín hiệu (3 dòng đầu của `STR_20261208_001.csv`):
 ```text
 t_s,I,Q
-0.000000,0.587744951,-0.31557107
-0.000010,0.704082072,-0.543799043
+0.000000,1.74486065,-0.73606652
+0.000010,1.94064736,-0.590413332
 ```
 - Ghi với 9 chữ số có nghĩa → đọc lại ra đúng từng bit float32.
-- File `.csv` được tìm **cùng thư mục với file `.json`** trước, sau đó mới theo `tensor_file` tính từ gốc repo
-  (để dữ liệu nhóm khác đặt ở thư mục riêng không bị đọc nhầm file trùng tên của repo mình).
-- Lỗi định dạng CSV → mã lỗi Baseline: không phải `.csv`, sai dòng tiêu đề, không đủ 3 cột, số dòng ≠ khai báo
-  → `invalid_tensor_shape`; ô trống, chữ, NaN, Inf → `corrupted_data_nan`; bước thời gian `t_s` không khớp `fs`
-  → `out_of_range_parameter`.
+- File `.csv` được tìm **cạnh file `.json`** (`tensor_file` tính từ thư mục chứa file `.json`, hoặc là đường dẫn
+  tuyệt đối). Không thấy thì báo thiếu tệp (exit 2), không dò sang thư mục khác của repo → dữ liệu của nhóm khác
+  không bao giờ bị đọc nhầm sang file trùng tên của nhóm mình.
+- Lỗi định dạng CSV → mã lỗi Baseline: không phải `.csv`, sai dòng tiêu đề, cả file ≠ 3 cột, số dòng ≠ khai báo
+  → `invalid_tensor_shape`; một dòng thiếu ô, ô trống, chữ, NaN, Inf → `corrupted_data_nan`; `t_s` không tăng hoặc
+  bước thời gian không khớp `fs` (±1 %) → `out_of_range_parameter`.
 
 ## 3. Algorithm output (`artifacts/predictions/<sample_id>.json`)
 
@@ -57,5 +58,9 @@ Exit code: 0 thành công · 2 thiếu tệp · 3 sai định dạng/tham số (
 ## 5. Versioning and compatibility
 
 - Interface version: v1.0
-- Latest change: 2026-12-08 — tín hiệu đầu vào đổi từ .npy sang CSV (t_s, I, Q); code theo Baseline.xlsx v1.0 + phần bổ sung 3 nhóm chốt cùng ngày, fc = 5.8 GHz
+- Latest change: 2026-12-08 — tín hiệu đầu vào đổi từ .npy sang CSV (t_s, I, Q), bộ đánh giá 20 mẫu đưa lên git;
+  code theo Baseline.xlsx v1.0 + phần bổ sung 3 nhóm chốt cùng ngày, fc = 5.8 GHz.
+- Lưu ý tương thích: sheet Interface_Va_CLI của Baseline ghi Measured Data là `.npy / .npz / .h5`, còn sheet
+  Baseline_Data_Model (dòng 6, `tensor_file`) cho phép cả `csv`. Nhóm 3B dùng CSV → cần báo 2 nhóm kia trước khi
+  trao đổi dữ liệu.
 - Backward-compatibility policy: STFT (Hann/128/96/256/32) là cố định; mọi thay đổi phải được 3 nhóm thống nhất.

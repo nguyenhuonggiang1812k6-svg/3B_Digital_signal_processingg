@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chạy toàn bộ pipeline Baseline v1.0 từ đầu (≈ 2 phút trên laptop).
+# Chạy toàn bộ pipeline Baseline v1.0 từ đầu (≈ 1 phút).
 set -euo pipefail
 cd "$(dirname "$0")"
 python src/data_generator/baseline/generate_baseline.py --split train   # tập dò ngưỡng

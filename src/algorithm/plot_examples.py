@@ -2,7 +2,7 @@
 plot_examples.py — Hình minh họa từng bước pipeline cho 1 mẫu UAV và 1 mẫu chim.
 
     python src/algorithm/plot_examples.py            # tự chọn mẫu SNR cao nhất mỗi lớp
-    python src/algorithm/plot_examples.py --uav STR_20261208_005 --bird STR_20261208_002
+    python src/algorithm/plot_examples.py --uav STR_20261208_019 --bird STR_20261208_010
 
 Kết quả: artifacts/figures/fig_pipeline_examples.png
 """
