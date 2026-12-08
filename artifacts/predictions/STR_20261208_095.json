@@ -1,0 +1,10 @@
+{
+  "sample_id": "STR_20261208_095",
+  "predicted_class": "bird",
+  "confidence_score": 0.9791,
+  "estimated_doppler_shift_hz": 257.11,
+  "estimated_rotor_freq_hz": null,
+  "processing_time_ms": 46.52,
+  "micro_doppler_bandwidth_hz": 1562.5,
+  "threshold_T0_hz": 2539.1
+}

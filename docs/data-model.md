@@ -53,7 +53,7 @@ SNR định nghĩa trên toàn băng fs: `SNR = mean|s|² / σ²`.
 | Biến | Ý nghĩa | Đơn vị | Giá trị tạm | Ảnh hưởng |
 |---|---|---|---|---|
 | `duration_s` | độ dài 1 mẫu | s | 1.0 (100 000 mẫu, 3 121 khung STFT) | chim 5 Hz cần ≥ 0.2 s/chu kỳ |
-| `n_samples_per_class_*` | số mẫu/lớp | mẫu | 10 eval (20 mẫu, Kyrie yêu cầu) + 50 train | độ tin cậy metrics |
+| `n_samples_per_class_*` | số mẫu/lớp | mẫu | 50 eval (100 mẫu) + 50 train (100 mẫu, seed khác) | độ tin cậy metrics |
 | `seed_eval`, `seed_train` | seed | – | 2026, 1125 | tái lập |
 | `range_m` | khoảng cách | m | U[100, 400] | chỉ hình học (CW không đo cự ly) |
 | `azimuth_deg` / `elevation_deg` | góc | độ | U[-60,60] / U[5,30] | hình chiếu chuyển động lên LOS |
@@ -81,7 +81,7 @@ SNR định nghĩa trên toàn băng fs: `SNR = mean|s|² / σ²`.
    1 chu kỳ vỗ cánh (200 ms). Repo này lưu I/Q thô `[1, 100000]` (Baseline cho phép "I/Q hoặc
    Spectrogram"), spectrogram `[256 bin × 3121 khung]` tính trong thuật toán.
 4. **Ước lượng f_rot**: 4 rotor cùng tốc độ nhưng lệch pha ngẫu nhiên → chuỗi chớp có thể đan xen,
-   triệt tiêu hài 2·f_rot, ước lượng nhảy lên 2× (thấy ở ~3/36 mẫu UAV khi thử 100 mẫu).
+   triệt tiêu hài 2·f_rot, ước lượng nhảy lên 2× (3/36 mẫu UAV của tập đánh giá 100 mẫu).
 
 ## 4. Giới hạn mô hình
 

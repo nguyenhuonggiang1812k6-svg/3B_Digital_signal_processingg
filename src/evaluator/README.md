@@ -30,5 +30,15 @@
 ```bash
 python src/evaluator/evaluate.py
 ```
-Kết quả mẫu (tập eval 20 mẫu, seed 2026): Acc 90 % (18/20), UAV P = 1.00 R = 0.80, bird P = 0.83 R = 1.00,
-MAE f_rot ≈ 0.01 Hz (8 UAV phát hiện đúng). 2 UAV sai đều ở SNR < 1 dB. Xem `artifacts/evaluation/`.
+Kết quả mẫu (tập eval 100 mẫu = 50 uav + 50 bird, seed 2026, T0 = 2539 Hz):
+
+| Metric | Giá trị |
+|---|---|
+| Accuracy | 86 % (86/100) |
+| UAV: P / R / F1 | 1.00 / 0.72 / 0.84 |
+| Bird: P / R / F1 | 0.78 / 1.00 / 0.88 |
+| CM (hàng = thật uav/bird, cột = dự đoán uav/bird) | [[36, 14], [0, 50]] |
+| MAE / RMSE f_rot (36 UAV) | 7.0 / 24.4 Hz (33/36 sai < 0.1 Hz; 3 mẫu nhảy 2×) |
+| Time_avg | ≈ 50 ms/mẫu |
+
+14 UAV bị nhận nhầm là chim đều có SNR ≤ 2.2 dB; từ SNR ≥ 5 dB đúng 100 %. Xem `artifacts/evaluation/`.

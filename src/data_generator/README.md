@@ -6,7 +6,7 @@
 | `advanced/` | **Trống** — Baseline chưa định nghĩa mô hình advanced |
 
 ```bash
-python src/data_generator/baseline/generate_baseline.py --split eval   # seed 2026, STR_..._001–020
+python src/data_generator/baseline/generate_baseline.py --split eval   # seed 2026, STR_..._001–100 (50 uav + 50 bird)
 python src/data_generator/baseline/generate_baseline.py --split train  # seed 1125, STR_..._501–600
 ```
 Mô hình và bảng tham số (cái nào từ Baseline, cái nào là giả định tạm): xem `docs/data-model.md`.
