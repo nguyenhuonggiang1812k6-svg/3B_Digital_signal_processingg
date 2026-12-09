@@ -1,11 +1,12 @@
 {
-  "_comment": "Cấu hình sinh dữ liệu baseline. 'from_baseline' = giá trị lấy trực tiếp từ Baseline.xlsx v1.0. 'agreed_supplement' = các tham số Baseline.xlsx v1.0 chưa ghi, được 3 nhóm chốt bổ sung ngày 2026-12-08.",
+  "_comment": "Cấu hình sinh dữ liệu baseline. 'from_baseline' = giá trị lấy trực tiếp từ Baseline.xlsx v1.0 (riêng fs_hz: nhóm 3B đổi 100 kHz → 10 kHz ngày 2026-12-09, xem fs_note). 'agreed_supplement' = các tham số Baseline.xlsx v1.0 chưa ghi, được 3 nhóm chốt bổ sung ngày 2026-12-08.",
   "baseline_version": "v1.0",
   "from_baseline": {
     "radar_type": "CW",
     "fc_hz": 5800000000.0,
     "fc_note": "Baseline ghi 2 giá trị (dòng 21 = 5.8 GHz, dòng 25 = 13 GHz). Nhóm 3B chốt 5.8 GHz ngày 2026-12-08.",
-    "fs_hz": 100000.0,
+    "fs_hz": 10000.0,
+    "fs_note": "Baseline.xlsx v1.0 dòng 4 ghi 100 kHz. Nhóm 3B đổi sang 10 kHz ngày 2026-12-09. Kiểm tra Nyquist (I/Q phức, dải ±5 kHz): Doppler lớn nhất = thân 578 Hz + mũi lá 3 778 Hz = 4 356 Hz < 5 000 Hz → không aliasing, dư 644 Hz.",
     "noise": "gaussian",
     "clutter_level": "none (Cluster = 0)",
     "snr_db_range": [

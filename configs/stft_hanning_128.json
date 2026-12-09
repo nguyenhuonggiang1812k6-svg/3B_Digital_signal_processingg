@@ -1,5 +1,5 @@
 {
-  "_comment": "Cấu hình thuật toán. Khối 'stft' = thông số CHỐT trong Baseline v1.0 (không đổi). Khối 'detector' = tham số thiết kế thuật toán của nhóm 3B (Baseline không quy định). T0_hz được ghi bởi src/algorithm/calibrate_threshold.py.",
+  "_comment": "Cấu hình thuật toán. Khối 'stft' = thông số CHỐT trong Baseline v1.0 (không đổi, tính theo số mẫu). Khối 'detector' = tham số thiết kế thuật toán của nhóm 3B (Baseline không quy định). T0_hz và T0_fs_hz (fs của tập train lúc dò T0) được ghi bởi src/algorithm/calibrate_threshold.py.",
   "baseline_version": "v1.0",
   "stft": {
     "window": "Hanning",
@@ -13,13 +13,14 @@
     "body_highpass_hz": 50.0,
     "highpass_order": 4,
     "bw_threshold_db": 3.0,
-    "T0_hz": 3710.9,
+    "T0_hz": 2246.1,
+    "T0_fs_hz": 10000.0,
     "confidence_scale_hz": null,
     "rotor_search_hz": [
       20.0,
       600.0
     ],
-    "rotor_band_guard_hz": 1000.0,
+    "rotor_line_fmin_hz": 100.0,
     "n_blades_per_rotor": 2
   }
 }

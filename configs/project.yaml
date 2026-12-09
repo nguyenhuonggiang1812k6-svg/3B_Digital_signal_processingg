@@ -11,7 +11,7 @@ runtime:
   max_runtime_seconds: null           # Baseline chưa quy định
 
 data:
-  sampling_rate_hz: 100000
+  sampling_rate_hz: 10000             # nhóm 3B đổi từ 100 kHz (Baseline.xlsx) ngày 2026-12-09
   carrier_frequency_hz: 5.8e9         # Baseline có 2 giá trị (5.8 / 13 GHz); nhóm 3B chọn 5.8 GHz
   units: "CSV 3 cột t_s [s], I, Q (biên độ tuyến tính, chuẩn hóa) → đọc thành complex64 [1, N]"
   baseline_generator_command: "python src/data_generator/baseline/generate_baseline.py --split eval"
@@ -20,4 +20,5 @@ data:
 evaluation:
   command: "python src/evaluator/evaluate.py"
   primary_metric: "accuracy_pct"
+  secondary_metrics: ["roc_auc", "rotor_freq_MAE_hz"]   # ROC–AUC: điểm số = bandwidth B, quét T0
   higher_is_better: true

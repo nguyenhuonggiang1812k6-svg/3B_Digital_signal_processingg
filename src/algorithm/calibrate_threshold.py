@@ -4,9 +4,10 @@ calibrate_threshold.py — Tìm ngưỡng T0 cho bandwidth micro-Doppler (bướ
     python src/algorithm/calibrate_threshold.py --train-dir data/train --config configs/stft_hanning_128.json
 
 Cách làm: chạy pipeline (chưa có T0) trên tập TRAIN (seed khác tập đánh giá), lấy B của
-từng mẫu. B luôn là bội của Δf = fs/nfft = 390.6 Hz, nên quét T0 tại các điểm (k+½)·Δf (giữa 2 mức
-B liên tiếp), chọn T0 cho accuracy lớn nhất (nếu hòa → chọn T0 xa mẫu gần nhất, tức margin lớn nhất).
-Ghi T0 vào config và vẽ histogram.
+từng mẫu. B luôn là bội của Δf = fs/nfft (= 39.06 Hz ở fs = 10 kHz), nên quét T0 tại các điểm (k+½)·Δf
+(giữa 2 mức B liên tiếp), chọn T0 cho accuracy lớn nhất (nếu hòa → chọn T0 xa mẫu gần nhất, tức margin lớn nhất).
+Ghi T0 (và fs của tập train, T0_fs_hz) vào config và vẽ histogram.
+T0 phụ thuộc fs (độ rộng bin, sàn nhiễu) → đổi fs thì phải chạy lại script này.
 Tập đánh giá data/baseline KHÔNG được dùng ở đây (tránh rò rỉ nhãn).
 """
 from __future__ import annotations
@@ -53,24 +54,34 @@ def main(argv=None):
     cfg_cal = json.loads(json.dumps(cfg))
     cfg_cal["detector"]["T0_hz"] = None
 
-    bws, ys, snrs = [], [], []
+    bws, ys, snrs, fss = [], [], [], []
     df = None
     for m in list_signal_csvs(a.train_dir):
         gt_path = Path(a.train_dir) / f"{m.stem}_gt.json"
         meta, x = load_sample(m, gt_path)
         gt = load_json(gt_path)
-        df = meta["fs"] / cfg["stft"]["nfft"]          # bước bin Doppler = 390.6 Hz
+        df = meta["fs"] / cfg["stft"]["nfft"]          # bước bin Doppler (39.06 Hz ở fs = 10 kHz)
+        fss.append(float(meta["fs"]))
         r = detect(x, meta["fs"], cfg_cal)
         bws.append(r["bandwidth_hz"]); ys.append(gt["class"] == "uav")
         snr = gt.get("snr_db", meta.get("snr_db"))
         snrs.append(np.nan if snr is None else snr)
+    if not bws:
+        print(f"[lỗi] không có mẫu .csv nào trong {a.train_dir} → chạy generate_baseline.py --split train trước",
+              file=sys.stderr)
+        return 1
     bw, y = np.array(bws), np.array(ys)
+    if max(fss) - min(fss) > 0.01 * max(fss):
+        print(f"[lỗi] tập train có nhiều fs khác nhau ({min(fss):.0f}–{max(fss):.0f} Hz) → không dò chung 1 T0",
+              file=sys.stderr)
+        return 1
     T0, acc = best_threshold(bw, y, df)
     cfg["detector"]["T0_hz"] = round(T0, 1)
+    cfg["detector"]["T0_fs_hz"] = round(float(np.median(fss)), 1)
     save_json(cfg, a.config)
     print(f"N_train={len(bw)}  bird B: [{bw[~y].min():.0f}, {bw[~y].max():.0f}] Hz   "
           f"uav B: [{bw[y].min():.0f}, {bw[y].max():.0f}] Hz")
-    print(f"T0 = {T0:.1f} Hz  (train accuracy {100*acc:.1f} %)  → đã ghi vào {a.config}")
+    print(f"T0 = {T0:.1f} Hz  (train accuracy {100*acc:.1f} %, fs = {np.median(fss):.0f} Hz)  → đã ghi vào {a.config}")
 
     Path(a.fig).parent.mkdir(parents=True, exist_ok=True)
     fig, ax = plt.subplots(1, 2, figsize=(11, 4))

@@ -91,14 +91,15 @@ python src/algorithm/run_detection.py --input data/baseline/STR_20261208_001.csv
 python src/algorithm/run_batch.py                    # cả thư mục (--data-dir <thư mục CSV của nhóm khác>)
 
 # Run the evaluator
-python src/evaluator/evaluate.py                     # → artifacts/evaluation/results.csv, metrics.json
+python src/evaluator/evaluate.py                     # → artifacts/evaluation/results.csv, metrics.json, ROC–AUC
 ```
 
-Hoặc chạy tất cả: `./run_all.sh` (≈ 1 phút).
+Hoặc chạy tất cả: `./run_all.sh` (≈ 25 giây).
 
 ## Baseline v1.0 (3 nhóm thống nhất)
 
-Radar CW, fc = 5.8 GHz, fs = 100 kHz, UAV 4 cánh bay thẳng đều (9 điểm: thân + 8 mũi lá), chim 2 cánh vỗ 5 Hz (15–45°, 5–9 điểm),
+Radar CW, fc = 5.8 GHz, **fs = 10 kHz** (Baseline.xlsx ghi 100 kHz; nhóm 3B đổi sang 10 kHz ngày 2026-12-09 —
+I/Q phức nên dải Doppler ±5 kHz, đủ chứa Doppler lớn nhất ≈ 4.4 kHz), UAV 4 cánh bay thẳng đều (9 điểm: thân + 8 mũi lá), chim 2 cánh vỗ 5 Hz (15–45°, 5–9 điểm),
 nhiễu Gauss, clutter 0, STFT Hann / nperseg 128 / noverlap 96 / hop 32 / nfft 256.
 Quy trình: STFT → micro-Doppler → bandwidth B → B > T0 ? drone : chim.
 Đầu vào mỗi mẫu: **1 file CSV** tín hiệu (3 cột `t_s, I, Q`), đưa thẳng vào thuật toán, không cần file JSON
@@ -106,6 +107,7 @@ Quy trình: STFT → micro-Doppler → bandwidth B → B > T0 ? drone : chim.
 (10 drone + 10 chim) có sẵn trong [data/baseline/](data/baseline/) (nhãn thật ở [data/tests/](data/tests/)); danh sách mẫu ở
 [data/baseline/danh_sach_mau_eval.csv](data/baseline/danh_sach_mau_eval.csv), hình tổng quan ở
 [artifacts/figures/fig_dataset_overview.png](artifacts/figures/fig_dataset_overview.png).
-Kết quả hiện tại: đúng 20/20 mẫu (Acc 100 %), T0 = 3710.9 Hz — chi tiết ở [src/evaluator/README.md](src/evaluator/README.md).
+Kết quả hiện tại: đúng 20/20 mẫu (Acc 100 %), T0 = 2246.1 Hz, ROC–AUC = 1.000 (mọi T0 trong 391–4648 Hz đều đúng 100 %),
+f_rot sai < 0.1 Hz cả 10 drone — chi tiết ở [src/evaluator/README.md](src/evaluator/README.md).
 Các tham số Baseline.xlsx chưa ghi (thời lượng, tốc độ rotor, chiều dài lá, ...) đã được 3 nhóm chốt bổ sung ngày 2026-12-08.
 Chi tiết toàn bộ tham số: [docs/data-model.md](docs/data-model.md).

@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from common.cuas_common import (BASELINE_FS_HZ, BaselineError, check_stft_params, load_json,  # noqa: E402
+from common.cuas_common import (DATA_FS_HZ, BaselineError, check_stft_params, load_json,  # noqa: E402
                                 load_sample, save_json)
 from algorithm.cuas_detector import detect  # noqa: E402
 
@@ -30,9 +30,10 @@ EXIT_OK, EXIT_MISSING, EXIT_FORMAT = 0, 2, 3
 def run_one(input_path, cfg, out_path=None):
     """Đọc + kiểm tra mẫu (.csv hoặc .json), chạy detect, trả về dict theo chuẩn đầu ra JSON."""
     meta, x = load_sample(input_path)
-    if abs(float(meta["fs"]) - BASELINE_FS_HZ) > 0.01 * BASELINE_FS_HZ:
-        print(f"[cảnh báo] {meta['sample_id']}: fs = {float(meta['fs']):.0f} Hz khác 100 kHz của Baseline "
-              "→ ngưỡng T0 (dò ở 100 kHz) có thể không còn đúng", file=sys.stderr)
+    fs_T0 = float(cfg["detector"].get("T0_fs_hz") or DATA_FS_HZ)      # fs của tập train lúc dò T0
+    if abs(float(meta["fs"]) - fs_T0) > 0.01 * fs_T0:
+        print(f"[cảnh báo] {meta['sample_id']}: fs = {float(meta['fs']):.0f} Hz khác {fs_T0:.0f} Hz lúc dò T0 "
+              "→ độ rộng bin và sàn nhiễu đổi theo fs, ngưỡng T0 có thể không còn đúng", file=sys.stderr)
     t0 = time.perf_counter()
     r = detect(x, float(meta["fs"]), cfg)
     dt_ms = (time.perf_counter() - t0) * 1e3

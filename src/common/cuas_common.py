@@ -38,7 +38,10 @@ SAMPLE_ID_RE = re.compile(r"^STR_\d{8}_\d{3}$")
 
 # Dải hợp lệ của evaluator (sheet Evaluator_Metrics, điều kiện 4)
 SNR_VALID_RANGE_DB = (-10.0, 30.0)
-BASELINE_FS_HZ = 100_000.0   # fs chốt trong Baseline (dòng 4); ngưỡng T0 được dò ở fs này
+# fs của dữ liệu nhóm 3B: 10 kHz (đổi ngày 2026-12-09; Baseline.xlsx v1.0 dòng 4 ghi 100 kHz).
+# Chỉ dùng làm giá trị mặc định: fs thật của mỗi mẫu luôn đo từ cột t_s, fs lúc dò T0 ghi ở
+# configs/stft_hanning_128.json › detector.T0_fs_hz.
+DATA_FS_HZ = 10_000.0
 
 
 class BaselineError(Exception):
@@ -159,7 +162,7 @@ def baseline_stft(x: np.ndarray, fs: float, stft_cfg: dict | None = None):
 
     Trả về
       f   : trục Doppler [Hz], đã fftshift, dài nfft = 256, từ -fs/2 đến fs/2
-      t   : tâm mỗi khung [s], bước hop/fs = 0.32 ms
+      t   : tâm mỗi khung [s], bước hop/fs (= 3.2 ms ở fs = 10 kHz)
       S   : ma trận phức [freq_bins, time_steps]
     """
     cfg = dict(BASELINE_STFT)

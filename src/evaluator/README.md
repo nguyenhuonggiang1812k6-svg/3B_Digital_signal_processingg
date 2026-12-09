@@ -2,7 +2,7 @@
 
 | File | Vai trò |
 |---|---|
-| `evaluate.py` | metrics + `results.csv` (filename, label_goc, label_du_doan) + hình |
+| `evaluate.py` | metrics + `results.csv` (filename, label_goc, label_du_doan) + ROC–AUC (`roc_curve.csv`, `roc_auc.png`) + hình |
 | `validate_dataset.py` | kiểm tra 4 điều kiện hợp lệ cho cả tập |
 | `../common/cuas_common.py › validate_sample()` | logic kiểm tra dùng chung |
 
@@ -17,6 +17,7 @@
 | Confusion matrix | 3×3 uav/bird/clutter, hàng = thật, cột = dự đoán | – |
 | MAE / RMSE rotor_freq | trên các mẫu UAV có ước lượng | Hz |
 | Time_avg | trung bình `processing_time_ms` | ms |
+| ROC–AUC | quét ngưỡng T0 trên B: TPR = drone đoán đúng / tổng drone, FPR = chim bị đoán là drone / tổng chim; AUC = diện tích dưới đường ROC = xác suất 1 drone bất kỳ có B lớn hơn 1 chim bất kỳ | 0–1 |
 
 ## Điều kiện hợp lệ → mã lỗi (mẫu bị loại, ghi `artifacts/evaluation/evaluator.log`)
 
@@ -35,7 +36,7 @@ thêm fs, SNR, STFT, shape khai báo trong đó.
 ```bash
 python src/evaluator/evaluate.py
 ```
-Kết quả mẫu (tập eval 20 mẫu = 10 uav + 10 bird, seed 2026, drone 9 điểm, T0 = 3711 Hz):
+Kết quả mẫu (tập eval 20 mẫu = 10 uav + 10 bird, fs = 10 kHz, seed 2026, drone 9 điểm, T0 = 2246.1 Hz):
 
 | Metric | Giá trị |
 |---|---|
@@ -43,8 +44,26 @@ Kết quả mẫu (tập eval 20 mẫu = 10 uav + 10 bird, seed 2026, drone 9 đ
 | UAV: P / R / F1 | 1.00 / 1.00 / 1.00 |
 | Bird: P / R / F1 | 1.00 / 1.00 / 1.00 |
 | CM (hàng = thật uav/bird, cột = dự đoán uav/bird) | [[10, 0], [0, 10]] |
-| MAE / RMSE f_rot (10 UAV) | 0.010 / 0.014 Hz (10/10 sai < 0.1 Hz) |
-| Time_avg | ≈ 55 ms/mẫu |
+| MAE / RMSE f_rot (10 UAV) | 0.034 / 0.039 Hz (10/10 sai < 0.1 Hz) |
+| ROC–AUC (điểm số = B) | 1.000 |
+| Time_avg | ≈ 40 ms/mẫu |
 
-Đúng 100 % trên toàn bộ 20 mẫu (SNR thực tế −3.0…18.0 dB, dải sinh −5…20 dB).
-Lưu ý: ước lượng f_rot vẫn có thể nhảy 2× khi 4 rotor đan xen (xem docs/data-model.md §3 mục 4). Xem `artifacts/evaluation/`.
+Đúng 100 % trên toàn bộ 20 mẫu (SNR thực tế −4.8…17.9 dB, dải sinh −5…20 dB). Cách ước lượng f_rot: xem
+docs/data-model.md §3 mục 5. Xem `artifacts/evaluation/`.
+
+### ROC–AUC theo từng ngưỡng T0
+
+`roc_curve.csv`: mỗi dòng = 1 ngưỡng T0 (đặt giữa 2 giá trị B liên tiếp, từ cao xuống thấp) → TP, FP, TN, FN, TPR,
+FPR, Accuracy. Dòng đầu (T0 > B lớn nhất) = đoán tất cả là chim, dòng cuối (T0 < 0) = đoán tất cả là drone.
+`roc_auc.png`: (a) đường ROC + điểm T0 đang dùng, (b) TPR / FPR / Accuracy theo T0, (c) B từng mẫu theo SNR.
+
+| T0 [Hz] | TPR | FPR | Accuracy |
+|---|---|---|---|
+| > 7148 | 0.0 | 0.0 | 50 % |
+| 4824 | 0.9 | 0.0 | 95 % |
+| 391 … 4648 (gồm T0 = 2246) | 1.0 | 0.0 | **100 %** |
+| 371 | 1.0 | 0.1 | 95 % |
+| < 0 | 1.0 | 1.0 | 50 % |
+
+AUC = 1.000 vì B drone (≥ 4.6 kHz ≈ 2·f_tip) và B chim (≤ 0.4 kHz) cách nhau rất xa, kể cả ở SNR −5 dB.
+Với 20 mẫu, AUC chỉ là ước lượng thô: mỗi cặp drone–chim bị xếp ngược làm AUC giảm 1/100 = 0.01.

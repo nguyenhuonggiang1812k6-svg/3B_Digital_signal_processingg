@@ -9,7 +9,7 @@ Chạy (từ gốc repo):
     split=eval  → data/baseline/<sample_id>.csv  +  data/tests/<sample_id>_gt.json
     split=train → data/train/...  (tập riêng chỉ để dò ngưỡng T0, KHÔNG dùng để chấm)
 
-    <sample_id>.csv   : tín hiệu, 3 cột t_s, I, Q (100 000 dòng = 1 s ở fs = 100 kHz) — đầu vào thuật toán
+    <sample_id>.csv   : tín hiệu, 3 cột t_s, I, Q (10 000 dòng = 1 s ở fs = 10 kHz) — đầu vào thuật toán
     <sample_id>_gt.json: nhãn thật + thông số kịch bản (SNR, vận tốc, góc, f_rot, ...) — chỉ evaluator đọc
     danh_sach_mau_<split>.csv: bảng tóm tắt mọi mẫu (nhãn, SNR, vận tốc, f_rot, ...)
     --json (tùy chọn) : ghi thêm <sample_id>.json metadata + manifest_<split>.json theo gói dữ liệu Baseline

@@ -5,13 +5,13 @@
   "rotor_freq": null,
   "flapping_freq": 5.0,
   "motion_state": "forward_flight",
-  "radial_velocity": 10.616,
-  "true_body_doppler_hz": 410.76,
+  "radial_velocity": -6.437,
+  "true_body_doppler_hz": -249.06,
   "n_scatter_points": 5,
-  "snr_db": 17.27,
-  "range": 356.16,
-  "azimuth": -18.39,
-  "elevation": 6.1,
-  "flap_amplitude_deg": 23.874,
-  "wing_length_m": 0.329
+  "snr_db": -4.5,
+  "range": 242.32,
+  "azimuth": -43.96,
+  "elevation": 9.45,
+  "flap_amplitude_deg": 43.687,
+  "wing_length_m": 0.364
 }
