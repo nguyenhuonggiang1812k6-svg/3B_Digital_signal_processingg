@@ -1,0 +1,99 @@
+{
+  "_comment": "Cấu hình bộ ADVANCED 'hard_100pts' (nhóm 3B, 2026-12-16): drone và chim đều có đúng 100 điểm phản xạ. Mọi khoảng tham số giữ đúng Baseline v1.0 + phần 3 nhóm chốt 2026-12-08 (fc, fs, f_rot, chiều dài lá, tổng biên độ lá/cánh, vỗ cánh 5 Hz / 15–45°, SNR −5…20 dB). Riêng số điểm (100) vượt dòng 32 Baseline (5–9) → dữ liệu advanced. Drone: 4 điểm thân (4 động cơ) + 4 rotor × 2 lá × 12 điểm; 12 điểm/lá dồn về gốc (r_k = L·(k/12)^2, mũi lá vẫn ở L = 0.12 m), biên độ giảm dần ra mũi (a_k ∝ (1 − k/12 + 1/12)^2, tổng mỗi lá vẫn 0.25). Chim: 2 điểm thân + 2 cánh × 49 điểm rải đều. Dùng với src/data_generator/advanced/generate_100pts.py, mô tả ở docs/data-model-advanced.md.",
+  "baseline_version": "v1.0-advanced-100pts-hard",
+  "from_baseline": {
+    "radar_type": "CW",
+    "fc_hz": 5800000000.0,
+    "fc_note": "Baseline ghi 2 giá trị (dòng 21 = 5.8 GHz, dòng 25 = 13 GHz). Nhóm 3B chốt 5.8 GHz ngày 2026-12-08.",
+    "fs_hz": 10000.0,
+    "fs_note": "Baseline.xlsx v1.0 dòng 4 ghi 100 kHz. Nhóm 3B đổi sang 10 kHz ngày 2026-12-09. Kiểm tra Nyquist (I/Q phức, dải ±5 kHz): Doppler lớn nhất = thân 578 Hz + mũi lá 3 778 Hz = 4 356 Hz < 5 000 Hz → không aliasing, dư 644 Hz.",
+    "noise": "gaussian",
+    "clutter_level": "none (Cluster = 0)",
+    "snr_db_range": [
+      -5.0,
+      20.0
+    ],
+    "drone": {
+      "num_rotors": 4,
+      "motion_state": "forward_flight",
+      "motion_note": "Bay thẳng đều (vận tốc không đổi)",
+      "num_scatter_points_range": [
+        100,
+        100
+      ],
+      "scatter_points_note": "Advanced: 100 điểm = 4 thân (4 động cơ) + 96 điểm lá (vượt 5–9 của dòng 32 Baseline)."
+    },
+    "bird": {
+      "num_wings": 2,
+      "flapping_freq_hz": 5.0,
+      "flap_amplitude_deg_range": [
+        15.0,
+        45.0
+      ],
+      "num_scatter_points_range": [
+        100,
+        100
+      ],
+      "motion_state": "forward_flight",
+      "scatter_points_note": "Advanced: 100 điểm = 2 thân (đầu, đuôi) + 98 điểm cánh (vượt 5–9 của dòng 32 Baseline)."
+    }
+  },
+  "agreed_supplement": {
+    "duration_s": 1.0,
+    "n_samples_per_class_eval": 10,
+    "n_samples_per_class_train": 50,
+    "seed_eval": 20261216,
+    "seed_train": 1216,
+    "range_m": [
+      100.0,
+      400.0
+    ],
+    "azimuth_deg": [
+      -60.0,
+      60.0
+    ],
+    "elevation_deg": [
+      5.0,
+      30.0
+    ],
+    "speed_mps": [
+      5.0,
+      15.0
+    ],
+    "aspect_angle_deg": [
+      0.0,
+      60.0
+    ],
+    "drone": {
+      "rotor_freq_hz": [
+        80.0,
+        130.0
+      ],
+      "n_blades_per_rotor": 2,
+      "blade_length_m": 0.12,
+      "arm_length_m": 0.16,
+      "points_per_blade": 12,
+      "blade_amp_rel_body": 0.25,
+      "n_body_points": 4,
+      "body_points_note": "4 điểm thân đặt tại 4 tâm rotor (động cơ), mỗi điểm biên độ 1/4 → tổng = 1 như thân 1 điểm của baseline.",
+      "blade_amp_note": "blade_amp_rel_body = TỔNG biên độ 1 lá, chia đều cho points_per_blade điểm (mỗi điểm 0.25/12).",
+      "blade_radius_power": 2.0,
+      "blade_amp_taper_power": 2.0,
+      "blade_layout_note": "Bố trí 'khó' (PA1): r_k = L·(k/M)^p với p = 2 (dồn điểm về gốc lá), a_k ∝ (1 − k/M + 1/M)^q với q = 2 (gốc lá dày phản xạ mạnh, mũi lá mỏng phản xạ yếu). Mép micro-Doppler yếu → B nhỏ."
+    },
+    "bird": {
+      "wing_length_m": [
+        0.25,
+        0.4
+      ],
+      "points_per_wing": 49,
+      "wing_amp_total_rel_body": 0.6,
+      "wing_amp_note": "Tổng biên độ 1 cánh = 0.6 (bằng chim 5 điểm của baseline: 2 điểm × 0.3), chia đều cho 49 điểm.",
+      "n_body_points": 2,
+      "body_point_offset_m": 0.1,
+      "body_points_note": "2 điểm thân ở đầu và đuôi, cách tâm ±0.10 m theo hướng bay, mỗi điểm biên độ 0.5 → tổng = 1."
+    },
+    "start_index_eval": 101,
+    "start_index_train": 601
+  }
+}
