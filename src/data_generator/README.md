@@ -4,7 +4,7 @@
 |---|---|
 | `baseline/generate_baseline.py` | Sinh I/Q radar CW cho UAV 4 rotor (9 điểm: thân + 8 mũi lá) và chim (5/7/9 điểm) theo Baseline v1.0 (cấu hình `configs/baseline_generator.json`) |
 | `baseline/plot_dataset_overview.py` | Hình tổng quan cả bộ dữ liệu: 1 ô spectrogram / mẫu → `artifacts/figures/fig_dataset_overview.png` |
-| `advanced/` | **Trống** — Baseline chưa định nghĩa mô hình advanced |
+| `advanced/generate_100pts.py` | Bộ advanced `hard_100pts`: drone và chim đều 100 điểm phản xạ, điểm lá drone dồn về gốc, mũi lá phản xạ yếu (cấu hình `configs/advanced_100pts_hard_generator.json`, chạy `./run_advanced.sh`) — xem `docs/data-model-advanced.md` |
 
 ```bash
 python src/data_generator/baseline/generate_baseline.py --split eval   # seed 2026, STR_..._001–020 (10 uav + 10 bird)

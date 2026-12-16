@@ -12,3 +12,14 @@
 | `figures/fig_dataset_overview.png` | `src/data_generator/baseline/plot_dataset_overview.py` — 20 ô spectrogram (1 ô/mẫu), drone trên / chim dưới |
 
 Tất cả tạo lại bằng `./run_all.sh` (seed cố định).
+
+## `advanced/hard_100pts/` — bộ advanced 100 điểm phản xạ (tạo bằng `./run_advanced.sh`)
+
+| Đường dẫn | Nội dung |
+|---|---|
+| `predictions/`, `evaluation/` | thuật toán 3B giữ nguyên (`configs/stft_hanning_128.json`, T0 = 2246.1 Hz): Acc 70 %, ROC–AUC 0.925 |
+| `config_T0_retuned.json`, `predictions_T0_retuned/`, `evaluation_T0_retuned/` | T0 dò lại trên train của bộ này (410.2 Hz): Acc 85 % — config chung không bị ghi đè |
+| `figures/fig_dataset_overview.png` | 20 ô spectrogram của bộ advanced |
+| `figures/fig_pipeline_examples.png`, `figures/fig_pipeline_drone_bi_bo_sot.png` | pipeline cho mẫu SNR cao nhất mỗi lớp; drone SNR 15 dB bị nhận thành chim (114) |
+| `figures/fig_T0_calibration.png` | dò T0 trên train của bộ advanced |
+| `fig_so_sanh_voi_baseline.png`, `bang_ket_qua_tung_mau.csv` | B theo SNR: baseline vs advanced; bảng từng mẫu |

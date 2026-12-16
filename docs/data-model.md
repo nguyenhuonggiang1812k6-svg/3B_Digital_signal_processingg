@@ -72,7 +72,7 @@ drone ở `simulate_uav()`, chim ở `simulate_bird()`, số mẫu/seed/thời l
 | `wing_length_m` | sải 1 cánh chim | m | U[0.25, 0.40] | v_tip ≤ A·2πf·L ≈ 10 m/s → ≤ 380 Hz |
 | `wing_point_amp_rel_body` | biên độ điểm cánh / thân | – | 0.3 | – |
 
-Chưa định nghĩa: dữ liệu advanced (`src/data_generator/advanced/` để trống).
+Dữ liệu advanced (bộ `hard_100pts`, 100 điểm phản xạ): xem [data-model-advanced.md](data-model-advanced.md).
 
 ## 3. Nhận xét vật lý cần 3 nhóm lưu ý
 
