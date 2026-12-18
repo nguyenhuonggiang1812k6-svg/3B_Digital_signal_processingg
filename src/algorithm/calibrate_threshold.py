@@ -23,7 +23,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from common.cuas_common import REPO_ROOT, list_signal_csvs, load_json, load_sample, save_json  # noqa: E402
+from common.cuas_common import REPO_ROOT, list_signal_files, load_json, load_sample, save_json  # noqa: E402
 from algorithm.cuas_detector import detect  # noqa: E402
 
 
@@ -56,7 +56,7 @@ def main(argv=None):
 
     bws, ys, snrs, fss = [], [], [], []
     df = None
-    for m in list_signal_csvs(a.train_dir):
+    for m in list_signal_files(a.train_dir):
         gt_path = Path(a.train_dir) / f"{m.stem}_gt.json"
         meta, x = load_sample(m, gt_path)
         gt = load_json(gt_path)

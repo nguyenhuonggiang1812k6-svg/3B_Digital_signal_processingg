@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from common.cuas_common import BaselineError, REPO_ROOT, check_stft_params, list_signal_csvs, load_json  # noqa: E402
+from common.cuas_common import BaselineError, REPO_ROOT, check_stft_params, list_signal_files, load_json  # noqa: E402
 from algorithm.run_detection import run_one  # noqa: E402
 
 
@@ -29,7 +29,7 @@ def main(argv=None):
     check_stft_params(cfg["stft"])
     out_dir = Path(a.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    metas = list_signal_csvs(a.data_dir)
+    metas = list_signal_files(a.data_dir)
     errs = []
     for m in metas:
         try:
