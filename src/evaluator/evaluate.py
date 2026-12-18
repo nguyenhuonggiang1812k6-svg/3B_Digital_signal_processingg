@@ -4,6 +4,9 @@ evaluate.py — Trình đánh giá tự động (sheet Evaluator_Metrics của B
     python src/evaluator/evaluate.py --pred-dir artifacts/predictions --gt-dir data/tests \
                                      --data-dir data/baseline --out-dir artifacts/evaluation
 
+--data-dir chứa file tín hiệu <sample_id>.npy hoặc <sample_id>.csv (tìm .npy trước); cột filename của results.csv
+là tên file thật (bộ baseline: .csv, bộ advanced hard_100pts: .npy).
+
 Đầu ra:
   results.csv         3 cột: filename, label_goc, label_du_doan   (yêu cầu dòng 26 Baseline)
   metrics.json        Acc, P/R/F1 từng lớp, CM 3×3, MAE/RMSE rotor_freq, Time_avg, ROC–AUC, lỗi validator
@@ -32,7 +35,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from common.cuas_common import CLASSES, REPO_ROOT, BaselineError, load_json, load_sample, save_json  # noqa: E402
+from common.cuas_common import (CLASSES, REPO_ROOT, BaselineError, load_json, load_sample, save_json,  # noqa: E402
+                                signal_path_for)
 
 
 def confusion(y_true, y_pred, labels=CLASSES):
@@ -147,9 +151,9 @@ def main(argv=None):
     roc_bw, roc_pos, roc_snr, T0s = [], [], [], []      # cho ROC: B + nhãn thật (chỉ uav/bird)
     for gt_path in sorted(Path(a.gt_dir).glob("STR_*_gt.json")):
         sid = gt_path.name[:-len("_gt.json")]
-        sig_path = Path(a.data_dir) / f"{sid}.csv"            # file tín hiệu (json cùng tên: tùy chọn)
         pred_path = Path(a.pred_dir) / f"{sid}.json"
         try:
+            sig_path = signal_path_for(a.data_dir, sid)         # <sid>.npy hoặc <sid>.csv (json cùng tên: tùy chọn)
             meta, _ = load_sample(sig_path, gt_path)
             if not pred_path.exists():
                 raise BaselineError("mismatch_id", f"không có dự đoán cho {sid}")
@@ -163,7 +167,7 @@ def main(argv=None):
             log.append(f"{sid}\t{code}\t{e}")
             continue
         gt = load_json(gt_path)
-        rows.append((f"{sid}.csv", gt["class"], pred["predicted_class"]))
+        rows.append((sig_path.name, gt["class"], pred["predicted_class"]))
         snr = gt.get("snr_db", meta.get("snr_db"))         # SNR nằm trong nhãn thật (hoặc .json nếu có)
         snrs.append(np.nan if snr is None else snr)
         times.append(pred.get("processing_time_ms", np.nan))

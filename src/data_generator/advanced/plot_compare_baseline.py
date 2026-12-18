@@ -68,7 +68,8 @@ def main(argv=None):
     ax[0].scatter([], [], c="tab:green", label="chim")
     ax[0].scatter([], [], c="none", edgecolors="k", label="rỗng = đoán sai")
     ax[0].legend(fontsize=9, loc="upper left")
-    fig.suptitle("Thuật toán 3B giữ nguyên trên 2 bộ eval 20 mẫu")
+    fig.suptitle(f"Thuật toán 3B giữ nguyên: bộ eval baseline ({len(sets[0][1])} mẫu) "
+                 f"và hard_100pts ({len(sets[1][1])} mẫu)")
     fig.tight_layout()
     fig.savefig(out / "fig_so_sanh_voi_baseline.png", dpi=130)
     plt.close(fig)

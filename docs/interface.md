@@ -13,6 +13,7 @@ Baseline đặt clutter = 0 nên tập dữ liệu không có mẫu clutter.
 | Thành phần | Đường dẫn | Nội dung |
 |---|---|---|
 | Measured | `data/baseline/<sample_id>.csv` | **Đầu vào chính, đưa thẳng vào thuật toán.** 3 cột `t_s, I, Q`, N = fs·duration dòng (10 000 dòng = 1 s ở fs = 10 kHz). Code đọc thành tensor `complex64` shape `[1, N]` = I + jQ; sample_id = tên file, fs = đo từ cột `t_s` |
+| Measured — bộ advanced `hard_100pts` | `data/advanced/hard_100pts/eval/<sample_id>.npy` | **Mỗi mẫu 1 file `.npy`**, `complex64` shape `[1, N]` = I + jQ (N = 10 000 = 1 s). Đi kèm `manifest.json` trong cùng thư mục: `fs_hz` = 10000, fc, dtype, shape, danh sách sample_id — không có nhãn. Nhãn ở `data/advanced/hard_100pts/tests/` (`_gt.json` + `danh_sach_mau_eval.csv`) |
 | Metadata (tùy chọn, mặc định không sinh) | `data/baseline/<sample_id>.json` | Chỉ sinh khi chạy generator với `--json` (gói dữ liệu gốc của Baseline). Có thì thuật toán dùng thêm để kiểm tra (fs, SNR, STFT, shape). sample_id, version, timestamp, fs, stft_params, tensor_file (→ file .csv), tensor_shape `[1, N]`, dtype `complex64`, tensor_format, scale (`linear`), radar_type (`CW`), range, azimuth, elevation, radial_velocity, snr_db, clutter_level (`none` vì clutter = 0), fc (GHz) |
 | Ground truth | `data/tests/<sample_id>_gt.json` | class, num_rotors, rotor_freq, flapping_freq, motion_state, radial_velocity, true_body_doppler_hz, n_scatter_points, snr_db, range, azimuth, elevation; chim thêm flap_amplitude_deg, wing_length_m |
 
@@ -33,6 +34,11 @@ t_s,I,Q
 - Nếu cạnh file CSV có `.json` cùng tên thì `tensor_file` trong đó phải trỏ đúng file CSV này (sai → `mismatch_id`).
   Khi `--input` là `.json`, file `.csv` được tìm cạnh file `.json`; không thấy thì báo thiếu tệp (exit 2),
   không dò sang thư mục khác của repo.
+- **File `.npy`** (bộ advanced, hoặc `.npy` của nhóm khác): đọc bằng `np.load(..., allow_pickle=False)`, nhận shape
+  `[1, N]` hoặc `[N]`, kiểu số phức (complex128 được ép về complex64). fs lấy theo thứ tự: `--fs` → `fs_hz` trong
+  `manifest.json` cùng thư mục → 10 kHz. Lỗi: không đọc được như `.npy`, chứa object/pickle, số thực, shape khác,
+  N < 128 → `invalid_tensor_shape`; NaN/Inf → `corrupted_data_nan`; `fs_hz` trong manifest không phải số > 0
+  → `out_of_range_parameter`; thiếu file → exit 2.
 - Lỗi định dạng CSV → mã lỗi Baseline: không phải `.csv`/`.json`, sai dòng tiêu đề, cả file ≠ 3 cột, < 128 dòng,
   số dòng ≠ khai báo trong `.json` → `invalid_tensor_shape`; một dòng thiếu ô, ô trống, chữ, NaN, Inf
   → `corrupted_data_nan`; `t_s` không tăng, fs trong `.json` không khớp bước `t_s` (±1 %), SNR/STFT trong `.json`
@@ -59,20 +65,31 @@ t_s,I,Q
 python src/algorithm/run_detection.py --input data/baseline/STR_20261208_001.csv \
        --config configs/stft_hanning_128.json --output artifacts/predictions/STR_20261208_001.json
 ```
-`--input` nhận thẳng file `.csv`; vẫn nhận file `.json` như lệnh gốc của Baseline (`--input <input_json>`).
+`--input` nhận thẳng file `.csv` hoặc `.npy`; vẫn nhận file `.json` như lệnh gốc của Baseline (`--input <input_json>`).
+Tùy chọn `--fs <Hz>` (cả `run_detection.py` và `run_batch.py`): fs của file `.npy` khi thư mục không có `manifest.json`
+(vd `--fs 100000` cho `.npy` 100 kHz của nhóm khác); với `.csv`/`.json` chỉ dùng để kiểm tra fs của file khớp (±1 %).
+
+```text
+python src/algorithm/run_batch.py --data-dir data/advanced/hard_100pts/eval \
+       --out-dir artifacts/advanced/hard_100pts/predictions
+```
 Exit code: 0 thành công · 2 thiếu tệp · 3 sai định dạng/tham số (mã lỗi Baseline in ra stderr:
 `mismatch_id`, `invalid_tensor_shape`, `corrupted_data_nan`, `out_of_range_parameter`).
 
 ## 5. Versioning and compatibility
 
 - Interface version: v1.0
-- Latest change: 2026-12-09 — fs đổi 100 kHz → 10 kHz (sinh lại dữ liệu, dò lại T0 = 2246.1 Hz, bước ước lượng
+- Latest change: 2026-12-18 — bộ advanced `hard_100pts` đổi sang **100 mẫu, mỗi mẫu 1 file `.npy`** (complex64
+  `[1, 10000]`) + `manifest.json`, để đem đi thách đấu các nhóm khác; thuật toán, evaluator và các script đọc thẳng
+  `.npy` (thêm `--fs`); bảng tóm tắt có nhãn chuyển từ `eval/` sang `tests/`. Bộ baseline giữ nguyên CSV.
+- 2026-12-09 — fs đổi 100 kHz → 10 kHz (sinh lại dữ liệu, dò lại T0 = 2246.1 Hz, bước ước lượng
   f_rot đổi sang đo khoảng cách vạch phổ), evaluator thêm ROC–AUC.
 - 2026-12-08 — `--input` nhận thẳng file CSV (t_s, I, Q), `.json` thành tùy chọn; tín hiệu đổi từ
   .npy sang CSV, bộ đánh giá 20 mẫu đưa lên git;
   code theo Baseline.xlsx v1.0 + phần bổ sung 3 nhóm chốt cùng ngày, fc = 5.8 GHz.
 - Lưu ý tương thích: sheet Interface_Va_CLI của Baseline ghi Measured Data là `.npy / .npz / .h5`, còn sheet
-  Baseline_Data_Model (dòng 6, `tensor_file`) cho phép cả `csv`. Nhóm 3B dùng CSV và nhận thẳng file CSV → cần
+  Baseline_Data_Model (dòng 6, `tensor_file`) cho phép cả `csv`. Bộ advanced của nhóm 3B dùng `.npy` (đúng sheet
+  Interface_Va_CLI). Bộ baseline của nhóm 3B dùng CSV và nhận thẳng file CSV → cần
   3 nhóm thống nhất 1 dạng CSV chung (3 cột `t_s, I, Q`, cùng 1 fs: nhóm 3B dùng 10 kHz, Baseline.xlsx ghi 100 kHz)
   trước khi trao đổi dữ liệu.
   Bộ dữ liệu của nhóm 3B không kèm file metadata `.json`; nhóm nào vẫn chạy `--input <json>` thì sinh lại bằng

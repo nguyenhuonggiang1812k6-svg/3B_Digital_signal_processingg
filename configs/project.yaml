@@ -7,15 +7,15 @@ project:
 runtime:
   language: "Python 3.10+ (numpy, scipy, matplotlib)"
   entrypoint: "src/algorithm/run_detection.py"
-  command: "python src/algorithm/run_detection.py --input <input_csv | input_json> --config configs/stft_hanning_128.json --output <output_json>"
+  command: "python src/algorithm/run_detection.py --input <input_csv | input_npy | input_json> --config configs/stft_hanning_128.json --output <output_json> [--fs <Hz>]"
   max_runtime_seconds: null           # Baseline chưa quy định
 
 data:
   sampling_rate_hz: 10000             # nhóm 3B đổi từ 100 kHz (Baseline.xlsx) ngày 2026-12-09
   carrier_frequency_hz: 5.8e9         # Baseline có 2 giá trị (5.8 / 13 GHz); nhóm 3B chọn 5.8 GHz
-  units: "CSV 3 cột t_s [s], I, Q (biên độ tuyến tính, chuẩn hóa) → đọc thành complex64 [1, N]"
+  units: "baseline: CSV 3 cột t_s [s], I, Q (biên độ tuyến tính, chuẩn hóa) → đọc thành complex64 [1, N]; advanced: mỗi mẫu 1 file .npy complex64 [1, N] + manifest.json (fs_hz)"
   baseline_generator_command: "python src/data_generator/baseline/generate_baseline.py --split eval"
-  advanced_generator_command: "python src/data_generator/advanced/generate_100pts.py --split eval"   # bộ hard_100pts, chạy đủ: ./run_advanced.sh
+  advanced_generator_command: "python src/data_generator/advanced/generate_100pts.py --split eval"   # bộ hard_100pts: 100 mẫu .npy, chạy đủ: ./run_advanced.sh
 
 evaluation:
   command: "python src/evaluator/evaluate.py"

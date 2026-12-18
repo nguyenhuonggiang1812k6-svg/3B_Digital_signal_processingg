@@ -1,14 +1,19 @@
 """
 run_detection.py — CLI chuẩn Baseline v1.0 (sheet Interface_Va_CLI).
 
-    python src/algorithm/run_detection.py --input <file.csv | file.json> --config <config_json> --output <output_json>
+    python src/algorithm/run_detection.py --input <file.csv | file.npy | file.json> --config <config_json> \
+                                          --output <output_json> [--fs <Hz>]
 
-  --input  : ĐƯA THẲNG FILE CSV tín hiệu (3 cột t_s, I, Q), vd data/baseline/STR_20261208_001.csv
-             hoặc file CSV của nhóm khác. sample_id = tên file, fs = đo từ cột t_s; nếu cạnh file CSV
-             có file .json cùng tên thì dùng thêm để kiểm tra (fs, SNR, STFT).
+  --input  : ĐƯA THẲNG FILE TÍN HIỆU, sample_id = tên file:
+             .csv (bộ baseline): 3 cột t_s, I, Q, vd data/baseline/STR_20261208_001.csv hoặc CSV của nhóm khác;
+                  fs = đo từ cột t_s; nếu cạnh file CSV có file .json cùng tên thì dùng thêm để kiểm tra (fs, SNR, STFT).
+             .npy (bộ advanced): complex64 [1, N] = I + jQ, vd data/advanced/hard_100pts/eval/STR_20261216_101.npy;
+                  fs = --fs → fs_hz trong manifest.json cùng thư mục → 10 kHz.
              Vẫn nhận metadata .json như lệnh gốc của Baseline (--input <input_json>).
   --config : cấu hình thuật toán (configs/stft_hanning_128.json)
   --output : JSON kết quả (lưu trong artifacts/)
+  --fs     : (tùy chọn) fs [Hz] của file .npy, vd 100000 cho .npy 100 kHz của nhóm khác không kèm manifest.json;
+             với .csv/.json chỉ để kiểm tra fs của file khớp (±1 %)
 
 Exit code: 0 = thành công; 2 = thiếu tệp; 3 = sai định dạng / tham số (mã lỗi Baseline in ra stderr).
 """
@@ -27,9 +32,10 @@ from algorithm.cuas_detector import detect  # noqa: E402
 EXIT_OK, EXIT_MISSING, EXIT_FORMAT = 0, 2, 3
 
 
-def run_one(input_path, cfg, out_path=None):
-    """Đọc + kiểm tra mẫu (.csv hoặc .json), chạy detect, trả về dict theo chuẩn đầu ra JSON."""
-    meta, x = load_sample(input_path)
+def run_one(input_path, cfg, out_path=None, fs=None):
+    """Đọc + kiểm tra mẫu (.csv, .npy hoặc .json), chạy detect, trả về dict theo chuẩn đầu ra JSON.
+    fs: fs [Hz] của file .npy (None → manifest.json cùng thư mục → 10 kHz)."""
+    meta, x = load_sample(input_path, fs=fs)
     fs_T0 = float(cfg["detector"].get("T0_fs_hz") or DATA_FS_HZ)      # fs của tập train lúc dò T0
     if abs(float(meta["fs"]) - fs_T0) > 0.01 * fs_T0:
         print(f"[cảnh báo] {meta['sample_id']}: fs = {float(meta['fs']):.0f} Hz khác {fs_T0:.0f} Hz lúc dò T0 "
@@ -61,11 +67,13 @@ def main(argv=None):
     ap.add_argument("--input", required=True)
     ap.add_argument("--config", required=True)
     ap.add_argument("--output", required=True)
+    ap.add_argument("--fs", type=float, default=None,
+                    help="fs [Hz] của file .npy (mặc định: manifest.json cùng thư mục, không có thì 10 kHz)")
     a = ap.parse_args(argv)
     try:
         cfg = load_json(a.config)
         check_stft_params(cfg["stft"])
-        out = run_one(a.input, cfg, a.output)
+        out = run_one(a.input, cfg, a.output, fs=a.fs)
     except FileNotFoundError as e:
         print(f"[missing_file] {e}", file=sys.stderr)
         return EXIT_MISSING

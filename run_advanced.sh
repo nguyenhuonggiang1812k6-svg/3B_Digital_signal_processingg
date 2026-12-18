@@ -20,7 +20,7 @@ python src/algorithm/plot_examples.py --data-dir $D/eval --gt-dir $D/tests --gen
 python src/algorithm/plot_examples.py --data-dir $D/eval --gt-dir $D/tests --gen-config $GEN_CFG \
        --uav STR_20261216_114 --bird STR_20261216_117 \
        --out $A/figures/fig_pipeline_drone_bi_bo_sot.png                # drone SNR 15 dB bị nhận thành chim
-python src/data_generator/baseline/plot_dataset_overview.py --data-dir $D/eval --gt-dir $D/tests \
+python src/data_generator/baseline/plot_dataset_overview.py --data-dir $D/eval --gt-dir $D/tests --ncol 10 \
        --out $A/figures/fig_dataset_overview.png
 
 # (2) Dò lại T0 trên train của bộ này — ghi vào BẢN SAO config, config chung giữ nguyên

@@ -67,7 +67,7 @@ def main(argv=None):
         snr = gt.get("snr_db", meta.get("snr_db"))
         snrs.append(np.nan if snr is None else snr)
     if not bws:
-        print(f"[lỗi] không có mẫu .csv nào trong {a.train_dir} → chạy generate_baseline.py --split train trước",
+        print(f"[lỗi] không có mẫu (.csv / .npy) nào trong {a.train_dir} → chạy generator với --split train trước",
               file=sys.stderr)
         return 1
     bw, y = np.array(bws), np.array(ys)

@@ -1,11 +1,16 @@
 """
-run_batch.py — Chạy run_detection cho mọi file tín hiệu .csv trong 1 thư mục.
+run_batch.py — Chạy run_detection cho mọi file tín hiệu (.csv và .npy) trong 1 thư mục.
 
     python src/algorithm/run_batch.py --data-dir data/baseline --config configs/stft_hanning_128.json \
                                       --out-dir artifacts/predictions
+    python src/algorithm/run_batch.py --data-dir data/advanced/hard_100pts/eval \
+                                      --out-dir artifacts/advanced/hard_100pts/predictions
 
-Mỗi file .csv (3 cột t_s, I, Q) là 1 mẫu; file .json cùng tên nếu có thì dùng thêm để kiểm tra.
-Muốn chạy mẫu của nhóm khác: chép các file .csv của họ vào 1 thư mục rồi --data-dir <thư mục đó>.
+Mỗi file .csv (3 cột t_s, I, Q) hoặc .npy (complex64 [1, N]) là 1 mẫu; file .json cùng tên với file CSV nếu có
+thì dùng thêm để kiểm tra; manifest.json, README.md, danh_sach_mau_*.csv không phải mẫu nên bị bỏ qua.
+fs của file .npy: --fs → fs_hz trong <data-dir>/manifest.json → 10 kHz.
+Muốn chạy mẫu của nhóm khác: chép các file của họ vào 1 thư mục rồi --data-dir <thư mục đó>
+(.npy 100 kHz không kèm manifest.json: thêm --fs 100000).
 Mẫu lỗi (mismatch_id, invalid_tensor_shape, ...) được ghi vào <out-dir>/errors.log và bỏ qua.
 """
 from __future__ import annotations
@@ -24,6 +29,8 @@ def main(argv=None):
     ap.add_argument("--data-dir", default=str(REPO_ROOT / "data" / "baseline"))
     ap.add_argument("--config", default=str(REPO_ROOT / "configs" / "stft_hanning_128.json"))
     ap.add_argument("--out-dir", default=str(REPO_ROOT / "artifacts" / "predictions"))
+    ap.add_argument("--fs", type=float, default=None,
+                    help="fs [Hz] của các file .npy (mặc định: manifest.json trong --data-dir, không có thì 10 kHz)")
     a = ap.parse_args(argv)
     cfg = load_json(a.config)
     check_stft_params(cfg["stft"])
@@ -33,7 +40,7 @@ def main(argv=None):
     errs = []
     for m in metas:
         try:
-            o = run_one(m, cfg, out_dir / f"{m.stem}.json")
+            o = run_one(m, cfg, out_dir / f"{m.stem}.json", fs=a.fs)
             print(f"{o['sample_id']}  {o['predicted_class']:4s}  B={o['micro_doppler_bandwidth_hz']:8.1f} Hz")
         except (BaselineError, FileNotFoundError, KeyError, ValueError) as e:
             errs.append(f"{m.name}: {e}")
