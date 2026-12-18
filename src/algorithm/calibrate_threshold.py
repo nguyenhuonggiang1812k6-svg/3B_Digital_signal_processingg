@@ -23,7 +23,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from common.cuas_common import REPO_ROOT, list_signal_csvs, load_json, load_sample, save_json  # noqa: E402
+from common.cuas_common import REPO_ROOT, list_signal_files, load_json, load_sample, save_json  # noqa: E402
 from algorithm.cuas_detector import detect  # noqa: E402
 
 
@@ -56,7 +56,7 @@ def main(argv=None):
 
     bws, ys, snrs, fss = [], [], [], []
     df = None
-    for m in list_signal_csvs(a.train_dir):
+    for m in list_signal_files(a.train_dir):
         gt_path = Path(a.train_dir) / f"{m.stem}_gt.json"
         meta, x = load_sample(m, gt_path)
         gt = load_json(gt_path)
@@ -67,7 +67,7 @@ def main(argv=None):
         snr = gt.get("snr_db", meta.get("snr_db"))
         snrs.append(np.nan if snr is None else snr)
     if not bws:
-        print(f"[lỗi] không có mẫu .csv nào trong {a.train_dir} → chạy generate_baseline.py --split train trước",
+        print(f"[lỗi] không có mẫu (.csv / .npy) nào trong {a.train_dir} → chạy generator với --split train trước",
               file=sys.stderr)
         return 1
     bw, y = np.array(bws), np.array(ys)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bộ advanced "hard_100pts" (drone + chim đều 100 điểm phản xạ): sinh dữ liệu + chạy đủ pipeline (≈ 40 giây).
+# Bộ advanced "hard_100pts" (drone + chim đều 100 điểm phản xạ): sinh dữ liệu + chạy đủ pipeline (≈ 85 giây).
 # Không đụng tới dữ liệu / kết quả / T0 của baseline (data/baseline, data/tests, artifacts/*, configs/stft_hanning_128.json).
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -9,7 +9,7 @@ GEN_CFG=configs/advanced_100pts_hard_generator.json
 mkdir -p "$A/figures"
 
 python src/data_generator/advanced/generate_100pts.py --split train    # tập dò T0 (không commit)
-python src/data_generator/advanced/generate_100pts.py --split eval     # 20 mẫu đánh giá
+python src/data_generator/advanced/generate_100pts.py --split eval     # 100 mẫu đánh giá (.npy + manifest.json; nhãn ở tests/)
 python src/evaluator/validate_dataset.py --data-dir $D/eval --gt-dir $D/tests
 
 # (1) Thuật toán 3B giữ nguyên: configs/stft_hanning_128.json, T0 = 2246.1 Hz (dò trên train baseline)
@@ -18,9 +18,9 @@ python src/evaluator/evaluate.py --pred-dir $A/predictions --gt-dir $D/tests --d
 python src/algorithm/plot_examples.py --data-dir $D/eval --gt-dir $D/tests --gen-config $GEN_CFG \
        --out $A/figures/fig_pipeline_examples.png                       # drone + chim SNR cao nhất
 python src/algorithm/plot_examples.py --data-dir $D/eval --gt-dir $D/tests --gen-config $GEN_CFG \
-       --uav STR_20261216_114 --bird STR_20261216_117 \
-       --out $A/figures/fig_pipeline_drone_bi_bo_sot.png                # drone SNR 15 dB bị nhận thành chim
-python src/data_generator/baseline/plot_dataset_overview.py --data-dir $D/eval --gt-dir $D/tests \
+       --uav STR_20261216_115 --bird STR_20261216_152 \
+       --out $A/figures/fig_pipeline_drone_bi_bo_sot.png                # drone SNR 18 dB bị nhận thành chim
+python src/data_generator/baseline/plot_dataset_overview.py --data-dir $D/eval --gt-dir $D/tests --ncol 10 --dpi 55 \
        --out $A/figures/fig_dataset_overview.png
 
 # (2) Dò lại T0 trên train của bộ này — ghi vào BẢN SAO config, config chung giữ nguyên

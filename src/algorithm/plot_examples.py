@@ -19,7 +19,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from common.cuas_common import C0, REPO_ROOT, load_json, load_sample, to_db  # noqa: E402
+from common.cuas_common import C0, REPO_ROOT, load_json, load_sample, signal_path_for, to_db  # noqa: E402
 from algorithm.cuas_detector import detect  # noqa: E402
 
 
@@ -60,7 +60,7 @@ def main(argv=None):
     fig, ax = plt.subplots(2, 4, figsize=(20, 8))
     for row, cls in enumerate(("uav", "bird")):
         sid = sids[cls]
-        meta, x = load_sample(Path(a.data_dir) / f"{sid}.csv")
+        meta, x = load_sample(signal_path_for(a.data_dir, sid))       # <sid>.npy hoặc <sid>.csv
         gt = load_json(Path(a.gt_dir) / f"{sid}_gt.json")
         snr = gt.get("snr_db", meta.get("snr_db"))
         fs = float(meta["fs"])

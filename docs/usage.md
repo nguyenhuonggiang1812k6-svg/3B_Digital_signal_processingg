@@ -21,6 +21,16 @@ bằng lệnh trên. Cả 2 tập tái lập đúng từng byte nhờ seed (eval
 
 Đã chạy thử với Python 3.13, numpy 2.5, scipy 1.18, matplotlib 3.11 (`./run_all.sh` ≈ 25 giây).
 
+### Bộ advanced `hard_100pts` (100 mẫu `.npy`, đem đi thách đấu)
+
+```bash
+python src/data_generator/advanced/generate_100pts.py --split eval    # eval/ (100 .npy + manifest.json) + tests/ (nhãn)
+python src/data_generator/advanced/generate_100pts.py --split train   # train/ (100 .npy, dò T0, không commit)
+./run_advanced.sh                                                     # sinh + chạy đủ pipeline → artifacts/advanced/hard_100pts
+```
+Mỗi mẫu là 1 file `STR_20261216_XXX.npy` (complex64 `[1, 10000]` = I + jQ, ≈ 80 KB), fs = 10 kHz ghi trong
+`manifest.json`. Phát cho nhóm khác: chỉ thư mục `data/advanced/hard_100pts/eval/` (không có nhãn).
+
 ## Running the algorithm
 
 ```bash
@@ -29,6 +39,10 @@ python src/algorithm/run_detection.py --input data/baseline/STR_20261208_001.csv
        --config configs/stft_hanning_128.json --output artifacts/predictions/STR_20261208_001.json
 python src/algorithm/run_batch.py                # chạy cả thư mục
 python src/algorithm/run_batch.py --data-dir <thư mục CSV nhóm khác> --out-dir artifacts/predictions_nhom_khac
+python src/algorithm/run_batch.py --data-dir data/advanced/hard_100pts/eval \
+       --out-dir artifacts/advanced/hard_100pts/predictions     # bộ advanced: đọc thẳng .npy
+python src/algorithm/run_batch.py --data-dir <thư mục .npy nhóm khác> --fs 100000 \
+       --out-dir artifacts/predictions_nhom_khac               # .npy không kèm manifest.json, fs 100 kHz
 python src/algorithm/plot_examples.py            # hình từng bước pipeline
 ```
 
@@ -38,3 +52,9 @@ python src/algorithm/plot_examples.py            # hình từng bước pipeline
 python src/evaluator/evaluate.py                 # → artifacts/evaluation/ (metrics, results.csv, ROC–AUC)
 ```
 Hoặc chạy tất cả: `./run_all.sh`.
+
+## Tests
+
+```bash
+python -m pytest tests -q      # đọc .npy, generator advanced, CLI + evaluator trên .npy, baseline CSV không đổi
+```
