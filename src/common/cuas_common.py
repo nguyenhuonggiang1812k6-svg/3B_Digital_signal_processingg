@@ -195,6 +195,22 @@ def manifest_fs(folder) -> float | None:
     return float(fs)
 
 
+FS_DEFAULT_SOURCE = "mặc định 10 kHz"
+FS_DEFAULT_HINT = ("file .npy không kèm fs (không có --fs, manifest.json không ghi fs_hz) → coi fs = 10 kHz; "
+                   "dữ liệu 100 kHz theo Baseline.xlsx thì chạy lại với --fs 100000")
+
+
+def npy_fs(folder, fs=None) -> tuple[float, str]:
+    """fs của các file .npy trong folder và nguồn của nó: fs (--fs) → fs_hz trong manifest.json → 10 kHz
+    (nguồn = FS_DEFAULT_SOURCE: .npy không kèm fs, CLI in FS_DEFAULT_HINT)."""
+    if fs is not None:
+        return float(fs), "--fs"
+    fs_man = manifest_fs(folder)
+    if fs_man is not None:
+        return fs_man, MANIFEST_NAME
+    return DATA_FS_HZ, FS_DEFAULT_SOURCE
+
+
 # ---------------------------------------------------------------------------
 # STFT theo Baseline
 # ---------------------------------------------------------------------------
@@ -350,12 +366,8 @@ def _load_npy_sample(p: Path, gt_path, fs):
     if gt_path is not None:
         _check_gt(gt_path, sid)
     x = read_iq_npy(p)
-    if fs is not None:
-        fs_used, src = float(fs), "--fs"
-    else:
-        fs_man = manifest_fs(p.parent)
-        fs_used, src = (fs_man, MANIFEST_NAME) if fs_man is not None else (DATA_FS_HZ, "mặc định 10 kHz")
-    meta = {"sample_id": sid, "fs": fs_used, "snr_db": None, "input": f"npy (fs từ {src})"}
+    fs_used, src = npy_fs(p.parent, fs)
+    meta = {"sample_id": sid, "fs": fs_used, "snr_db": None, "input": f"npy (fs từ {src})", "fs_source": src}
     return meta, x
 
 

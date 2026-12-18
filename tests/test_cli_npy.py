@@ -79,3 +79,38 @@ def test_baseline_csv_unchanged(tmp_path):
         got, ref = load_json(tmp_path / ref_path.name), load_json(ref_path)
         assert got["predicted_class"] == ref["predicted_class"], ref_path.name
         assert got["micro_doppler_bandwidth_hz"] == ref["micro_doppler_bandwidth_hz"], ref_path.name
+
+
+HINT = "--fs 100000"            # lời nhắc khi .npy không kèm fs (coi 10 kHz, dữ liệu Baseline.xlsx là 100 kHz)
+
+
+def test_run_detection_notice_when_npy_fs_unknown(tmp_path, capsys):
+    p = _to_npy("STR_20261208_003", tmp_path / "data")             # không có manifest.json, không có --fs
+    assert run_detection.main(["--input", str(p), "--config", CFG, "--output", str(tmp_path / "o.json")]) == 0
+    assert HINT in capsys.readouterr().err
+
+
+def test_run_detection_notice_when_manifest_has_no_fs_hz(tmp_path, capsys):
+    p = _to_npy("STR_20261208_003", tmp_path / "data")
+    (tmp_path / "data" / "manifest.json").write_text('{"fs": 100000}', encoding="utf-8")   # khóa khác fs_hz
+    assert run_detection.main(["--input", str(p), "--config", CFG, "--output", str(tmp_path / "o.json")]) == 0
+    assert HINT in capsys.readouterr().err
+
+
+def test_run_detection_no_notice_when_fs_known(tmp_path, capsys):
+    p = _to_npy("STR_20261208_003", tmp_path / "data")
+    out = str(tmp_path / "o.json")
+    assert run_detection.main(["--input", str(p), "--config", CFG, "--output", out, "--fs", "10000"]) == 0
+    (tmp_path / "data" / "manifest.json").write_text('{"fs_hz": 10000}', encoding="utf-8")
+    assert run_detection.main(["--input", str(p), "--config", CFG, "--output", out]) == 0
+    csv_in = str(BASE / "STR_20261208_003.csv")                     # CSV: fs đo từ cột t_s
+    assert run_detection.main(["--input", csv_in, "--config", CFG, "--output", out]) == 0
+    assert HINT not in capsys.readouterr().err
+
+
+def test_run_batch_notice_once_per_folder(tmp_path, capsys):
+    for sid in ("STR_20261208_001", "STR_20261208_003"):
+        _to_npy(sid, tmp_path / "data")
+    assert run_batch.main(["--data-dir", str(tmp_path / "data"), "--config", CFG,
+                           "--out-dir", str(tmp_path / "pred")]) == 0
+    assert capsys.readouterr().err.count(HINT) == 1

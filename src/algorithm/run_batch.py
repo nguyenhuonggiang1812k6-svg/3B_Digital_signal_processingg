@@ -20,7 +20,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from common.cuas_common import BaselineError, REPO_ROOT, check_stft_params, list_signal_files, load_json  # noqa: E402
+from common.cuas_common import (FS_DEFAULT_HINT, FS_DEFAULT_SOURCE, BaselineError, REPO_ROOT,  # noqa: E402
+                                check_stft_params, list_signal_files, load_json, npy_fs)
 from algorithm.run_detection import run_one  # noqa: E402
 
 
@@ -37,10 +38,16 @@ def main(argv=None):
     out_dir = Path(a.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     metas = list_signal_files(a.data_dir)
+    if any(m.suffix.lower() == ".npy" for m in metas):
+        try:
+            if npy_fs(a.data_dir, a.fs)[1] == FS_DEFAULT_SOURCE:
+                print(f"[lưu ý] {a.data_dir}: {FS_DEFAULT_HINT}", file=sys.stderr)     # nhắc 1 lần cho cả thư mục
+        except BaselineError:
+            pass                                    # manifest.json hỏng: từng mẫu sẽ báo lỗi riêng ở dưới
     errs = []
     for m in metas:
         try:
-            o = run_one(m, cfg, out_dir / f"{m.stem}.json", fs=a.fs)
+            o = run_one(m, cfg, out_dir / f"{m.stem}.json", fs=a.fs, fs_notice=False)
             print(f"{o['sample_id']}  {o['predicted_class']:4s}  B={o['micro_doppler_bandwidth_hz']:8.1f} Hz")
         except (BaselineError, FileNotFoundError, KeyError, ValueError) as e:
             errs.append(f"{m.name}: {e}")

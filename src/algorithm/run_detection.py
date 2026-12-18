@@ -25,17 +25,20 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from common.cuas_common import (DATA_FS_HZ, BaselineError, check_stft_params, load_json,  # noqa: E402
-                                load_sample, save_json)
+from common.cuas_common import (DATA_FS_HZ, FS_DEFAULT_HINT, FS_DEFAULT_SOURCE, BaselineError,  # noqa: E402
+                                check_stft_params, load_json, load_sample, save_json)
 from algorithm.cuas_detector import detect  # noqa: E402
 
 EXIT_OK, EXIT_MISSING, EXIT_FORMAT = 0, 2, 3
 
 
-def run_one(input_path, cfg, out_path=None, fs=None):
+def run_one(input_path, cfg, out_path=None, fs=None, fs_notice=True):
     """Đọc + kiểm tra mẫu (.csv, .npy hoặc .json), chạy detect, trả về dict theo chuẩn đầu ra JSON.
-    fs: fs [Hz] của file .npy (None → manifest.json cùng thư mục → 10 kHz)."""
+    fs: fs [Hz] của file .npy (None → manifest.json cùng thư mục → 10 kHz).
+    fs_notice: in lời nhắc ra stderr khi .npy không kèm fs (run_batch tắt đi và nhắc 1 lần cho cả thư mục)."""
     meta, x = load_sample(input_path, fs=fs)
+    if fs_notice and meta.get("fs_source") == FS_DEFAULT_SOURCE:
+        print(f"[lưu ý] {meta['sample_id']}: {FS_DEFAULT_HINT}", file=sys.stderr)
     fs_T0 = float(cfg["detector"].get("T0_fs_hz") or DATA_FS_HZ)      # fs của tập train lúc dò T0
     if abs(float(meta["fs"]) - fs_T0) > 0.01 * fs_T0:
         print(f"[cảnh báo] {meta['sample_id']}: fs = {float(meta['fs']):.0f} Hz khác {fs_T0:.0f} Hz lúc dò T0 "

@@ -38,7 +38,9 @@ t_s,I,Q
   `[1, N]` hoặc `[N]`, kiểu số phức (complex128 được ép về complex64). fs lấy theo thứ tự: `--fs` → `fs_hz` trong
   `manifest.json` cùng thư mục → 10 kHz. Lỗi: không đọc được như `.npy`, chứa object/pickle, số thực, shape khác,
   N < 128 → `invalid_tensor_shape`; NaN/Inf → `corrupted_data_nan`; `fs_hz` trong manifest không phải số > 0
-  → `out_of_range_parameter`; thiếu file → exit 2.
+  → `out_of_range_parameter`; thiếu file → exit 2. Khi không có `--fs` và không có `fs_hz` trong `manifest.json`,
+  `run_detection.py` / `run_batch.py` in lời nhắc ra stderr (coi fs = 10 kHz; dữ liệu 100 kHz theo Baseline.xlsx thì
+  chạy lại với `--fs 100000`).
 - Lỗi định dạng CSV → mã lỗi Baseline: không phải `.csv`/`.json`, sai dòng tiêu đề, cả file ≠ 3 cột, < 128 dòng,
   số dòng ≠ khai báo trong `.json` → `invalid_tensor_shape`; một dòng thiếu ô, ô trống, chữ, NaN, Inf
   → `corrupted_data_nan`; `t_s` không tăng, fs trong `.json` không khớp bước `t_s` (±1 %), SNR/STFT trong `.json`
