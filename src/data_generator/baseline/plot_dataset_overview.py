@@ -7,7 +7,8 @@ plot_dataset_overview.py — Hình tổng quan cả bộ dữ liệu: 1 ô spect
 Mỗi ô = STFT Baseline (Hann 128/96/256) của 1 file tín hiệu (.csv hoặc .npy), trục ngang 0–1 s, trục dọc Doppler ±fs/2 (±5 kHz),
 màu = công suất (dB, 50 dB dưới đỉnh của chính ô đó). Drone xếp trước (các hàng trên, viền đỏ),
 chim xếp sau (các hàng dưới, viền xanh). Tiêu đề ô: số thứ tự mẫu · SNR.
-Mặc định 5 ô mỗi hàng (20 mẫu → 4 hàng); bộ lớn hơn thì dùng --ncol 10.
+Mặc định 5 ô mỗi hàng (20 mẫu → 4 hàng), 110 dpi; bộ lớn hơn thì dùng --ncol 10 và giảm --dpi
+(bộ advanced 100 mẫu: --ncol 10 --dpi 55, nếu không file PNG ≈ 15 MB, lớn hơn cả bộ dữ liệu).
 """
 from __future__ import annotations
 
@@ -44,6 +45,7 @@ def main(argv=None):
     ap.add_argument("--gt-dir", default=str(REPO_ROOT / "data" / "tests"))
     ap.add_argument("--out", default=str(REPO_ROOT / "artifacts" / "figures" / "fig_dataset_overview.png"))
     ap.add_argument("--ncol", type=int, default=5, help="số ô mỗi hàng")
+    ap.add_argument("--dpi", type=float, default=110, help="độ phân giải ảnh (mỗi ô 2.8 × 2.3 inch)")
     a = ap.parse_args(argv)
 
     groups, snr_of = {"uav": [], "bird": []}, {}
@@ -83,7 +85,7 @@ def main(argv=None):
                  fontsize=12)
     fig.tight_layout(rect=[0, 0, 1, 0.95])
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(a.out, dpi=110)
+    fig.savefig(a.out, dpi=a.dpi)
     print(f"Đã lưu {a.out}")
     return 0
 
