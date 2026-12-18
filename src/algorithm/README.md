@@ -28,8 +28,8 @@ khung fs/hop = 312.5 Hz < 2·N_b·f_rot = 320–520 Hz.
 | File | Vai trò |
 |---|---|
 | `cuas_detector.py` | lõi thuật toán (`detect()`) |
-| `run_detection.py` | CLI chuẩn Baseline (`--input --config --output`, exit code); `--input` nhận thẳng file `.csv` (t_s, I, Q) hoặc `.json` |
-| `run_batch.py` | chạy mọi file `.csv` trong 1 thư mục → `artifacts/predictions/` (dùng được cho CSV của nhóm khác) |
+| `run_detection.py` | CLI chuẩn Baseline (`--input --config --output [--fs]`, exit code); `--input` nhận thẳng file `.csv` (t_s, I, Q), `.npy` (complex64 `[1, N]`, bộ advanced) hoặc `.json` |
+| `run_batch.py` | chạy mọi file `.csv` và `.npy` trong 1 thư mục → `artifacts/predictions/` (dùng được cho dữ liệu của nhóm khác; `.npy` không kèm `manifest.json` thì thêm `--fs`) |
 | `calibrate_threshold.py` | dò T0 trên `data/train` → ghi vào `configs/stft_hanning_128.json` |
 | `plot_examples.py` | hình minh họa → `artifacts/figures/fig_pipeline_examples.png` |
 

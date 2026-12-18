@@ -81,7 +81,7 @@ python -m pip install -r requirements.txt
 python src/data_generator/baseline/generate_baseline.py --split eval
 python src/data_generator/baseline/generate_baseline.py --split train
 
-# Generate advanced data (bộ hard_100pts: drone + chim 100 điểm phản xạ → data/advanced/hard_100pts)
+# Generate advanced data (bộ hard_100pts: drone + chim 100 điểm phản xạ, 100 mẫu .npy → data/advanced/hard_100pts)
 python src/data_generator/advanced/generate_100pts.py --split eval
 python src/data_generator/advanced/generate_100pts.py --split train
 
@@ -95,14 +95,17 @@ python src/algorithm/run_batch.py                    # cả thư mục (--data-d
 python src/evaluator/evaluate.py                     # → artifacts/evaluation/results.csv, metrics.json, ROC–AUC
 ```
 
-Hoặc chạy tất cả: `./run_all.sh` (≈ 25 giây). Bộ advanced: `./run_advanced.sh` (≈ 40 giây, không đụng tới kết quả baseline).
+Hoặc chạy tất cả: `./run_all.sh` (≈ 25 giây). Bộ advanced: `./run_advanced.sh` (≈ 85 giây, không đụng tới kết quả baseline).
+Test: `python -m pytest tests -q`.
 
 ## Bộ advanced `hard_100pts`
 
-Drone và chim đều 100 điểm phản xạ, mọi khoảng tham số giữ đúng Baseline; 12 điểm/lá drone dồn về gốc, mũi lá phản xạ yếu
-→ mép micro-Doppler chìm vào nhiễu. Thuật toán 3B giữ nguyên (T0 = 2246.1 Hz) đúng **70 %** (drone 4/10, chim 10/10),
-ROC–AUC 0.925; dò lại T0 trên train của bộ này (410 Hz) được 85 %. Dữ liệu: [data/advanced/](data/advanced/),
-kết quả: `artifacts/advanced/hard_100pts/`, chi tiết: [docs/data-model-advanced.md](docs/data-model-advanced.md).
+Bộ dữ liệu đem đi thách đấu các nhóm khác: **100 mẫu (50 drone + 50 chim), mỗi mẫu 1 file `.npy`** (complex64
+`[1, 10000]`, fs = 10 kHz ghi trong `manifest.json`), thuật toán đọc thẳng `.npy`. Drone và chim đều 100 điểm phản xạ,
+mọi khoảng tham số giữ đúng Baseline; 12 điểm/lá drone dồn về gốc, mũi lá phản xạ yếu → mép micro-Doppler chìm vào nhiễu.
+Thuật toán 3B giữ nguyên (T0 = 2246.1 Hz) đúng **58 %** (drone 8/50, chim 50/50), ROC–AUC 0.908; dò lại T0 trên train
+của bộ này (410 Hz) được 88 %. Gửi nhóm khác: chỉ [data/advanced/hard_100pts/eval/](data/advanced/hard_100pts/eval/)
+(không có nhãn); kết quả: `artifacts/advanced/hard_100pts/`, chi tiết: [docs/data-model-advanced.md](docs/data-model-advanced.md).
 
 ## Baseline v1.0 (3 nhóm thống nhất)
 
