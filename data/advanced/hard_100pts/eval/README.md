@@ -52,6 +52,3 @@ Khác baseline: **mỗi mục tiêu có 100 điểm phản xạ** (Baseline dòn
 - Tổng phản xạ của thân, lá và cánh giữ như baseline, nên "độ sáng" của mục tiêu không đổi; chỉ cách năng lượng
   phân bố dọc lá thay đổi.
 - Không có aliasing: Doppler lớn nhất ≤ 578 Hz (thân) + 3 790 Hz (mũi lá) = 4 368 Hz < fs/2 = 5 kHz.
-
-Tạo lại bộ dữ liệu: `python src/data_generator/advanced/generate_100pts.py --split eval` trong repo của nhóm 3B
-(seed 20261216, sinh lại trùng từng byte).
