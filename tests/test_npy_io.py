@@ -134,3 +134,8 @@ def test_load_sample_rejects_nonpositive_fs(tmp_path, bad):
     with pytest.raises(BaselineError) as e:
         load_sample(p, fs=bad)
     assert e.value.code == "out_of_range_parameter"
+
+
+def test_read_iq_npy_missing_file_raises_file_not_found(tmp_path):
+    with pytest.raises(FileNotFoundError):                         # thiếu tệp → exit 2, không phải lỗi định dạng
+        read_iq_npy(tmp_path / "khong_co.npy")

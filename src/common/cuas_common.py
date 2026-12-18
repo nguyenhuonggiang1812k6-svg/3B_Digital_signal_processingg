@@ -162,6 +162,8 @@ def read_iq_npy(path) -> np.ndarray:
     path = Path(path)
     try:
         a = np.load(path, allow_pickle=False)
+    except FileNotFoundError:                            # thiếu tệp (exit 2), không phải lỗi định dạng
+        raise
     except (ValueError, OSError, EOFError) as e:
         raise BaselineError("invalid_tensor_shape", f"'{path.name}' không đọc được như mảng numpy .npy ({e})")
     if not np.iscomplexobj(a):

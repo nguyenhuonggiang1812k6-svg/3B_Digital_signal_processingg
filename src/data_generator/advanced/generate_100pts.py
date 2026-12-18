@@ -25,9 +25,16 @@ Chạy (từ gốc repo; mặc định config = configs/advanced_100pts_hard_gen
     python src/data_generator/advanced/generate_100pts.py --split eval --out-dir /tmp/x   # thư mục khác
     ./run_advanced.sh                                                     # sinh + chạy đủ pipeline
 
-Đầu ra giống baseline: <sample_id>.csv (t_s, I, Q), <sample_id>_gt.json, danh_sach_mau_<split>.csv.
-sample_id STR_20261216_XXX (eval 101–120, train 601–700, đặt bằng start_index_eval / start_index_train trong config)
-để không trùng baseline (STR_20261208_XXX).
+Đầu ra (dạng numpy, không qua CSV — đây là bộ đem đi thách đấu các nhóm khác):
+    thư mục tín hiệu : <sample_id>.npy (complex64 [1, N] = I + jQ, N = 10 000 = 1 s ở fs = 10 kHz)
+                       + manifest.json (fs, fc, dtype, shape, danh sách sample_id — KHÔNG có nhãn)
+    thư mục nhãn     : <sample_id>_gt.json + danh_sach_mau_<split>.csv (bảng tóm tắt, CÓ nhãn)
+    eval  → tín hiệu ở <out-dir>/eval (phát cho nhóm khác), nhãn ở <out-dir>/tests (nhóm 3B giữ lại để chấm)
+    train → cả hai ở <out-dir>/train
+Trước khi ghi, xóa file CSV cũ của bộ này (STR_20261216_*.csv) và bảng danh_sach_mau_<split>.csv cũ trong thư mục
+tín hiệu (bản CSV trước 2026-12-18 để bảng có nhãn ngay trong eval/).
+sample_id STR_20261216_XXX (eval 101–200, train 601–700, đặt bằng start_index_eval / start_index_train trong config)
+để không trùng baseline (STR_20261208_XXX). Sinh lại với cùng seed → các file trùng từng byte.
 """
 from __future__ import annotations
 
@@ -39,7 +46,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "baseline"))
-from common.cuas_common import C0, REPO_ROOT, load_json, save_json, save_tensor_csv  # noqa: E402
+from common.cuas_common import C0, MANIFEST_NAME, REPO_ROOT, load_json, save_json  # noqa: E402
 from generate_baseline import add_awgn, draw_geometry, echo_from_points  # noqa: E402
 
 ID_DATE = "20261216"
@@ -130,6 +137,43 @@ def simulate_bird_100(t, geo, base_b, cfg_b, rng, lam):
     return s, truth
 
 
+def remove_stale(data_dir: Path, split: str) -> int:
+    """Xóa file CSV cũ của bộ này (STR_20261216_*.csv) và bảng danh_sach_mau_<split>.csv trong thư mục tín hiệu.
+    Bảng tóm tắt (có nhãn) nay nằm ở thư mục nhãn; ở split train hai thư mục trùng nhau nên bảng được ghi lại ngay sau."""
+    stale = sorted(data_dir.glob(f"STR_{ID_DATE}_*.csv"))
+    summary = data_dir / f"danh_sach_mau_{split}.csv"
+    if summary.exists():
+        stale.append(summary)
+    for q in stale:
+        q.unlink()
+    if stale:
+        print(f"Đã xóa {len(stale)} file CSV cũ trong {data_dir}")
+    return len(stale)
+
+
+def write_manifest(data_dir: Path, split: str, sample_ids: list, fs: float, fc: float, n: int) -> Path:
+    """manifest.json đi kèm các file .npy: những gì .npy không tự chứa (fs, fc, ...). KHÔNG ghi nhãn."""
+    man = {
+        "dataset": "hard_100pts",
+        "team": "3B",
+        "split": split,
+        "format": "npy",
+        "dtype": "complex64",
+        "shape": [1, n],
+        "fs_hz": fs,
+        "fc_hz": fc,
+        "duration_s": n / fs,
+        "n_samples": len(sample_ids),
+        "sample_ids": sample_ids,
+        "signal": "I + jQ, biên độ tuyến tính (chuẩn hóa), radar CW",
+        "how_to_read": "x = numpy.load('<sample_id>.npy')  # complex64, shape [1, N]",
+        "labels": "không có trong thư mục này",
+    }
+    p = data_dir / MANIFEST_NAME
+    save_json(man, p)
+    return p
+
+
 def generate(cfg, split, data_dir: Path, gt_dir: Path, start_index: int):
     base, supp = cfg["from_baseline"], cfg["agreed_supplement"]
     fs, fc = float(base["fs_hz"]), float(base["fc_hz"])
@@ -139,6 +183,7 @@ def generate(cfg, split, data_dir: Path, gt_dir: Path, start_index: int):
                    else (supp["n_samples_per_class_train"], supp["seed_train"]))
     data_dir.mkdir(parents=True, exist_ok=True)
     gt_dir.mkdir(parents=True, exist_ok=True)
+    remove_stale(data_dir, split)
     rng = np.random.default_rng(seed)
 
     labels = ["uav"] * n_per + ["bird"] * n_per
@@ -157,7 +202,7 @@ def generate(cfg, split, data_dir: Path, gt_dir: Path, start_index: int):
             raise ValueError(f"{cls} có {tr['n_scatter_points']} điểm, ngoài [{lo}, {hi}] của config")
         snr_db = float(rng.uniform(*base["snr_db_range"]))
         x = add_awgn(s, snr_db, rng).astype(np.complex64)[None, :]
-        save_tensor_csv(data_dir / f"{sid}.csv", x, fs)
+        np.save(data_dir / f"{sid}.npy", x)
 
         gt = {
             "sample_id": sid,
@@ -184,15 +229,16 @@ def generate(cfg, split, data_dir: Path, gt_dir: Path, start_index: int):
             if k in tr:
                 gt[k] = round(tr[k], 3)
         save_json(gt, gt_dir / f"{sid}_gt.json")
-        rows.append({"sample_id": sid, "file": f"{sid}.csv", "class": cls, "snr_db": gt["snr_db"],
+        rows.append({"sample_id": sid, "file": f"{sid}.npy", "class": cls, "snr_db": gt["snr_db"],
                      "radial_velocity": gt["radial_velocity"], "body_doppler_hz": gt["true_body_doppler_hz"],
                      "rotor_freq": gt["rotor_freq"], "flap_amplitude_deg": gt.get("flap_amplitude_deg"),
                      "n_scatter_points": gt["n_scatter_points"], "range_m": gt["range"],
                      "elevation_deg": gt["elevation"]})
         print(f"{sid}  {cls:4s}  {tr['n_scatter_points']} điểm  SNR={snr_db:6.2f} dB  "
               f"f_D,body={gt['true_body_doppler_hz']:8.1f} Hz")
+    write_manifest(data_dir, split, [r["sample_id"] for r in rows], fs, fc, t.size)
     cols = list(rows[0].keys())
-    with open(data_dir / f"danh_sach_mau_{split}.csv", "w", encoding="utf-8") as f:
+    with open(gt_dir / f"danh_sach_mau_{split}.csv", "w", encoding="utf-8") as f:
         f.write(",".join(cols) + "\n")
         for row in rows:
             f.write(",".join("" if row[c] is None else str(round(row[c], 3) if isinstance(row[c], float) else row[c])
@@ -206,7 +252,8 @@ def main(argv=None):
     ap.add_argument("--split", choices=["eval", "train"], default="eval")
     ap.add_argument("--start-index", type=int, default=None, help="chỉ số XXX đầu tiên (mặc định lấy từ config, không có thì eval=1, train=501)")
     ap.add_argument("--out-dir", default=str(REPO_ROOT / "data" / "advanced" / "hard_100pts"),
-                    help="eval → <out-dir>/eval (.csv) + <out-dir>/tests (_gt.json); train → <out-dir>/train")
+                    help="eval → <out-dir>/eval (.npy + manifest.json) + <out-dir>/tests (_gt.json + "
+                         "danh_sach_mau_eval.csv); train → <out-dir>/train")
     a = ap.parse_args(argv)
     cfg = load_json(a.config)
     out = Path(a.out_dir)
